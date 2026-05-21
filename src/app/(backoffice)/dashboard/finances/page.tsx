@@ -4,35 +4,120 @@ import { DataTable, Field, PageHeader, Panel, SelectField, SubmitButton, TextAre
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { decimalToNumber, formatCurrency, formatDate } from "@/lib/utils";
-import { Role } from "@prisma/client";
+import { Role, Prisma } from "@prisma/client";
+import { InvoicesToolbar } from "./InvoicesToolbar";
 
-export default async function FinancesPage() {
+export const revalidate = 0;
+
+const PAGE_SIZE_OPTIONS = [5, 10, 20, 50] as const;
+
+function readSearchParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] ?? "" : value ?? "";
+}
+
+function parsePositiveInt(value: string, fallback: number) {
+  const parsed = Number.parseInt(value, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function resolvePageSize(value: string, fallback: number) {
+  const parsed = parsePositiveInt(value, fallback);
+  return PAGE_SIZE_OPTIONS.includes(parsed as (typeof PAGE_SIZE_OPTIONS)[number]) ? parsed : fallback;
+}
+
+type FinancesPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function FinancesPage({ searchParams }: FinancesPageProps) {
   await requireRole([Role.ADMIN, Role.MANAGER, Role.ACCOUNTANT]);
 
-  const [invoices, payments] = await Promise.all([
-    prisma.invoice.findMany({
+  const params = await searchParams;
+  const statusFilter = readSearchParam(params.status);
+  const typeFilter = readSearchParam(params.type);
+  const requestedPage = parsePositiveInt(readSearchParam(params.page), 1);
+  const pageSize = resolvePageSize(readSearchParam(params.pageSize), 10);
+
+  const where: Prisma.InvoiceWhereInput = {};
+  if (statusFilter) where.status = statusFilter as any;
+  if (typeFilter) where.type = typeFilter as any;
+
+  const [total, enrollments, assignments, paymentModes] = await Promise.all([
+    prisma.invoice.count({ where }),
+    prisma.enrollment.findMany({
       orderBy: { createdAt: "desc" },
-      include: { payments: true, enrollment: {include: {learner: true}}, assignment: { include: { employee: true, household: true } } },
+      include: { learner: true },
     }),
-    prisma.payment.findMany({
-      orderBy: { paidAt: "desc" },
-      include: { receipt: true, invoice: true, paymentMode: true },
+    prisma.assignment.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { employee: true, household: true },
     }),
+    prisma.paymentModeOption.findMany({ orderBy: { label: "asc" } }),
   ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(requestedPage, totalPages);
+
+  const invoices = await prisma.invoice.findMany({
+    where,
+    skip: (page - 1) * pageSize,
+    take: pageSize,
+    orderBy: { createdAt: "desc" },
+    include: {
+      payments: true,
+      enrollment: { include: { learner: true } },
+      assignment: { include: { household: true, employee: true } },
+    },
+  });
+
+  const invoiceOptions = invoices.map((inv) => ({
+    value: inv.id,
+    label: `${inv.invoiceNo} - ${formatCurrency(decimalToNumber(inv.ammount))}`,
+  }));
+
+  const enrollmentOptions = enrollments.map((e) => ({
+    value: e.id,
+    label: `${e.learner.firstName} ${e.learner.lastName} - ${e.learner.registrationNo}`,
+  }));
+
+  const assignmentOptions = assignments.map((a) => ({
+    value: a.id,
+    label: `${a.employee.firstName} ${a.employee.lastName} → ${a.household.firstName} ${a.household.lastName}`,
+  }));
+
+  const paymentModeOptions = paymentModes.map((m) => ({ value: m.id, label: m.label }));
+
+  function getStatusBadge(status: string) {
+    const map: Record<string, string> = {
+      DRAFT: "bg-[color:var(--surface-2)] text-[color:var(--foreground-muted)]",
+      ISSUED: "bg-[rgba(59,130,246,0.1)] text-[#1d4ed8]",
+      PARTIALLY_PAID: "bg-[rgba(200,135,42,0.12)] text-[color:var(--brand-gold)]",
+      PAID: "bg-[rgba(56,91,42,0.1)] text-[color:var(--brand-green)]",
+      CANCELLED: "bg-[rgba(220,38,38,0.1)] text-[#b91c1c]",
+    };
+    const labels: Record<string, string> = {
+      DRAFT: "Brouillon",
+      ISSUED: "Emise",
+      PARTIALLY_PAID: "Part. payee",
+      PAID: "Payee",
+      CANCELLED: "Annulee",
+    };
+    return { cls: map[status] ?? "", label: labels[status] ?? status };
+  }
 
   return (
     <div className="space-y-6">
-      {/* <PageHeader
-        eyebrow="Facturation et comptabilite simplifiee"
-        title="Factures, paiements et recus"
-        description="Suivi des entrees financieres, historique des transactions et impression immediate des recus."
-      /> */}
+      <PageHeader
+        eyebrow="Facturation"
+        title="Factures et paiements"
+        description="Emettez des factures, enregistrez les reglements et consultez l'historique des transactions."
+      />
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <Panel title="Nouvelle facture" description="Facturation d'une mission de prestation ou d'un besoin ponctuel.">
+        <Panel title="Nouvelle facture" description="Facturation client (foyer) ou apprenant.">
           <form action={createInvoiceAction} className="grid gap-4 md:grid-cols-2">
             <SelectField
-              label="Type de facture"
+              label="Type"
               name="type"
               required
               options={[
@@ -41,18 +126,16 @@ export default async function FinancesPage() {
               ]}
             />
             <SelectField
-              label="Enrollment/Assignment"
+              label="Inscription (apprenant)"
               name="enrollmentId"
-              options={[
-                ...invoices
-                  .filter((inv) => inv.enrollmentId)
-                  .map((inv) => ({
-                    value: inv.enrollmentId || "",
-                    label: `Inscription - ${inv.enrollment?.learner?.firstName} ${inv.enrollment?.learner?.lastName}`,
-                  })),
-              ]}
+              options={enrollmentOptions}
             />
-            <Field label="Montant" name="amount" type="number" required />
+            <SelectField
+              label="Affectation (foyer)"
+              name="assignmentId"
+              options={assignmentOptions}
+            />
+            <Field label="Montant (GNF)" name="amount" type="number" required />
             <Field label="Echeance" name="dueDate" type="date" required />
             <div className="md:col-span-2">
               <TextArea label="Description" name="description" />
@@ -69,24 +152,18 @@ export default async function FinancesPage() {
               label="Facture"
               name="invoiceId"
               required
-              options={invoices.map((invoice) => ({
-                value: invoice.id,
-                label: `${invoice.invoiceNo} - ${formatCurrency(decimalToNumber(invoice.ammount))}`,
-              }))}
+              options={invoiceOptions}
             />
             <Field label="Montant paye" name="amount" type="number" required />
             <Field label="Date de paiement" name="paidAt" type="date" required />
             <SelectField
               label="Mode de paiement"
               name="paymentModeId"
-              required
-              options={[
-                { value: "cash", label: "Especes" },
-                { value: "mobile_money", label: "Mobile Money" },
-                { value: "bank_transfer", label: "Virement bancaire" },
-                { value: "card", label: "Carte" },
-              ]}
+              options={paymentModeOptions}
             />
+            <div className="md:col-span-2">
+              <TextArea label="Commentaire" name="comment" />
+            </div>
             <div className="md:col-span-2">
               <SubmitButton label="Valider le paiement" />
             </div>
@@ -94,53 +171,56 @@ export default async function FinancesPage() {
         </Panel>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-        <Panel title="Factures emises" description="Etat des factures et progression d'encaissement.">
-          <DataTable
-            headers={["Facture", "Type", "Montant", "Encaisse", "Statut"]}
-            rows={invoices.map((invoice) => {
-              const paid = invoice.payments.reduce((sum, payment) => sum + decimalToNumber(payment.amount), 0);
-              const recipient =
-                invoice.type === "learner"
-                  ? `${invoice.enrollment?.learner?.firstName} ${invoice.enrollment?.learner?.lastName}`
-                  : `${invoice.assignment?.household?.firstName} ${invoice.assignment?.household?.lastName}`;
-
-              return [
-                <div key="invoice">
-                  <p className="font-semibold">{invoice.invoiceNo}</p>
-                  <p className="text-xs text-[color:var(--foreground-muted)]">{recipient}</p>
-                </div>,
-                invoice.type === "learner" ? "Apprenant" : "Client",
-                formatCurrency(decimalToNumber(invoice.ammount)),
-                formatCurrency(paid),
-                invoice.status,
-              ];
-            })}
-          />
-        </Panel>
-
-        <Panel title="Historique des transactions" description="Journal simplifie des encaissements et acces direct au recu.">
-          <DataTable
-            headers={["Paiement", "Facture", "Montant", "Mode", "Recu"]}
-            rows={payments.map((payment) => [
-              <div key="payment">
-                <p className="font-semibold">{payment.paymentNo}</p>
-                <p className="text-xs text-[color:var(--foreground-muted)]">{formatDate(payment.paidAt)}</p>
-              </div>,
-              payment.invoice?.invoiceNo || "-",
-              formatCurrency(decimalToNumber(payment.amount)),
-              payment.paymentMode?.label || "-",
-              payment.receipt ? (
-                <Link href={`/recus/${payment.receipt.id}`} className="inline-flex rounded-full bg-[color:var(--brand-gold)] px-3 py-2 text-xs font-semibold text-white">
-                  Imprimer
-                </Link>
-              ) : (
-                "-"
-              ),
-            ])}
-          />
-        </Panel>
-      </div>
+      <Panel title="Factures emises" description="Suivi de l'etat des factures et des encaissements.">
+        <InvoicesToolbar
+          filters={{ status: statusFilter, type: typeFilter }}
+          page={page}
+          pageSize={pageSize}
+          totalPages={totalPages}
+          totalItems={total}
+          currentCount={invoices.length}
+        />
+        <div className="mt-6">
+          {invoices.length ? (
+            <DataTable
+              headers={["Facture", "Beneficiaire", "Type", "Montant", "Encaisse", "Statut", "Facture"]}
+              rows={invoices.map((invoice) => {
+                const paid = invoice.payments.reduce((s, p) => s + decimalToNumber(p.amount), 0);
+                const recipient = invoice.enrollment
+                  ? `${invoice.enrollment.learner.firstName} ${invoice.enrollment.learner.lastName}`
+                  : invoice.assignment
+                    ? `${invoice.assignment.household.firstName} ${invoice.assignment.household.lastName}`
+                    : "-";
+                const { cls, label: statusLabel } = getStatusBadge(invoice.status);
+                return [
+                  <div key="inv">
+                    <p className="font-semibold">{invoice.invoiceNo}</p>
+                    <p className="text-xs text-[color:var(--foreground-muted)]">{formatDate(invoice.createdAt)}</p>
+                  </div>,
+                  recipient,
+                  invoice.type === "learner" ? "Apprenant" : "Client",
+                  formatCurrency(decimalToNumber(invoice.ammount)),
+                  formatCurrency(paid),
+                  <span key="status" className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${cls}`}>
+                    {statusLabel}
+                  </span>,
+                  <Link
+                    key="print"
+                    href={`/factures/${invoice.id}`}
+                    className="rounded-md border border-[color:var(--stroke)] px-3 py-2 text-xs font-semibold"
+                  >
+                    Imprimer
+                  </Link>,
+                ];
+              })}
+            />
+          ) : (
+            <div className="rounded-md border border-dashed border-[color:var(--stroke)] bg-[color:var(--surface-2)] px-5 py-8 text-center text-sm text-[color:var(--foreground-muted)]">
+              Aucune facture ne correspond aux filtres.
+            </div>
+          )}
+        </div>
+      </Panel>
     </div>
   );
 }

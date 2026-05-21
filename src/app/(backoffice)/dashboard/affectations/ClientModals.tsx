@@ -1,0 +1,140 @@
+"use client";
+
+import { useState } from "react";
+import { Modal } from "@/components/Modal";
+import { Field, SelectField, SubmitButton, TextArea } from "@/components/ui";
+import { updateAssignmentAction, deleteAssignmentAction } from "@/app/actions";
+import { EditActionButton, DeleteActionButton } from "@/components/TableActions";
+import { toast } from "sonner";
+
+const assignmentStatusOptions = [
+  { value: "ACTIVE", label: "Active" },
+  { value: "COMPLETED", label: "Terminee" },
+  { value: "CANCELLED", label: "Annulee" },
+];
+
+export function AssignmentModal({
+  assignment,
+  employees,
+  households,
+  isOpen,
+  onClose,
+}: {
+  assignment: any;
+  employees: Array<{ value: string; label: string }>;
+  households: Array<{ value: string; label: string }>;
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Modifier l'affectation">
+      <form
+        action={async (data) => {
+          try {
+            await updateAssignmentAction(assignment.id, data);
+            toast.success("Affectation modifiee avec succes");
+            onClose();
+          } catch (error) {
+            toast.error("Erreur lors de la modification de l'affectation");
+          }
+        }}
+        className="space-y-6"
+      >
+        <div className="grid gap-4 md:grid-cols-2">
+          <SelectField
+            label="Employe"
+            name="employeeId"
+            options={employees}
+            defaultValue={assignment.employeeId ?? ""}
+            required
+          />
+          <SelectField
+            label="Foyer"
+            name="householdId"
+            options={households}
+            defaultValue={assignment.householdId ?? ""}
+            required
+          />
+          <Field
+            label="Montant mensuel (GNF)"
+            name="monthlyAmount"
+            type="number"
+            defaultValue={
+              assignment.monthlyAmount !== undefined && assignment.monthlyAmount !== null
+                ? String(assignment.monthlyAmount)
+                : ""
+            }
+            required
+          />
+          <Field
+            label="Date de debut"
+            name="startDate"
+            type="date"
+            defaultValue={
+              assignment.startDate
+                ? new Date(assignment.startDate).toISOString().slice(0, 10)
+                : ""
+            }
+            required
+          />
+          <Field
+            label="Nombre de personnes"
+            name="numberPerson"
+            type="number"
+            defaultValue={
+              assignment.numberPerson !== undefined && assignment.numberPerson !== null
+                ? String(assignment.numberPerson)
+                : ""
+            }
+          />
+          <SelectField
+            label="Statut"
+            name="status"
+            options={assignmentStatusOptions}
+            defaultValue={assignment.status ?? "ACTIVE"}
+          />
+        </div>
+
+        <div>
+          <TextArea
+            label="Notes"
+            name="notes"
+            placeholder="Remarques ou informations complementaires..."
+          />
+        </div>
+
+        <div className="flex justify-end border-t border-[color:var(--stroke)] pt-4">
+          <SubmitButton label="Enregistrer les modifications" />
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export function AssignmentActions({
+  assignment,
+  employees,
+  households,
+}: {
+  assignment: any;
+  employees: Array<{ value: string; label: string }>;
+  households: Array<{ value: string; label: string }>;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <div className="flex items-center gap-2">
+      <EditActionButton onClick={() => setIsOpen(true)} />
+      <DeleteActionButton action={deleteAssignmentAction} id={assignment.id} />
+      {isOpen && (
+        <AssignmentModal
+          isOpen={isOpen}
+          onClose={() => setIsOpen(false)}
+          assignment={assignment}
+          employees={employees}
+          households={households}
+        />
+      )}
+    </div>
+  );
+}

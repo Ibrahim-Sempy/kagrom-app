@@ -1,10 +1,11 @@
 import { Prisma, Role } from "@prisma/client";
-import { DataTable, Panel } from "@/components/ui";
+import { DataTable, PageHeader, Panel } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, serializeData } from "@/lib/utils";
 import { AssignmentForm } from "./AssignmentForm";
 import { AssignmentsToolbar } from "./AssignmentsToolbar";
+import { AssignmentActions } from "./ClientModals";
 import { Decimal } from "@prisma/client/runtime/library";
 
 export const revalidate = 0;
@@ -115,11 +116,11 @@ export default async function AssignmentsPage({ searchParams }: AssignmentsPageP
 
   return (
     <div className="space-y-6">
-      {/* <PageHeader
+      <PageHeader
         eyebrow="Services Menagers"
-        title="Affectations Employes & Foyers"
-        description="Creez des affectations conformes au modele Assignment, filtrez les dossiers et naviguez dans les resultats avec une pagination pilotee par le serveur."
-      /> */}
+        title="Affectations Employes"
+        description="Gestion des missions et affectations entre employes et foyers clients."
+      />
 
       <AssignmentForm
         employees={employeeOptions}
@@ -150,7 +151,7 @@ export default async function AssignmentsPage({ searchParams }: AssignmentsPageP
         <div className="mt-6">
           {assignments.length ? (
             <DataTable
-              headers={["Employe", "Foyer", "Montant/mois", "Services", "Horaire", "Date debut", "Nb. pers.", "Statut"]}
+              headers={["Employe", "Foyer", "Montant/mois", "Services", "Horaire", "Date debut", "Statut", "Actions"]}
               rows={assignments.map((assignment) => [
                 <div key={`${assignment.id}-employee`}>
                   <p className="font-semibold">
@@ -197,13 +198,18 @@ export default async function AssignmentsPage({ searchParams }: AssignmentsPageP
                   )}
                 </div>,
                 formatDate(assignment.startDate),
-                assignment.numberPerson.toString(),
                 <span
                   key={`${assignment.id}-status`}
                   className="inline-flex rounded-full bg-[rgba(200,135,42,0.12)] px-3 py-1 text-xs font-semibold text-[color:var(--brand-gold)]"
                 >
                   {assignment.status}
                 </span>,
+                <AssignmentActions
+                  key={`${assignment.id}-actions`}
+                  assignment={serializeData(assignment)}
+                  employees={employeeOptions}
+                  households={householdOptions}
+                />,
               ])}
             />
           ) : (
