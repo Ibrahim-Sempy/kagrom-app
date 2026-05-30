@@ -41,7 +41,7 @@ function CheckboxGroup({
         </span>
       </div>
 
-      <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mt-4 grid gap-2 md:grid-cols-3 lg:grid-cols-4">
         {options.map((option) => {
           const checked = selectedValues.includes(option.id);
 
@@ -56,20 +56,30 @@ function CheckboxGroup({
                 className="peer absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />
 
-              <div className="flex h-full min-h-[96px] items-start justify-between gap-3 rounded-md border border-[color:var(--stroke)] bg-white px-4 py-4 transition duration-200 peer-checked:border-[color:var(--brand-green)] peer-checked:bg-[rgba(56,91,42,0.06)] peer-checked:shadow-[0_16px_30px_rgba(56,91,42,0.12)] peer-focus-visible:border-[color:var(--brand-gold)] hover:-translate-y-0.5 hover:border-[color:var(--brand-gold)] hover:shadow-[0_14px_24px_rgba(56,91,42,0.08)]">
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold text-[color:var(--foreground)]">{option.label}</p>
-                  {option.description ? (
-                    <p className="text-xs leading-5 text-[color:var(--foreground-muted)]">{option.description}</p>
-                  ) : (
-                    <p className="text-xs leading-5 text-[color:var(--foreground-muted)]">
-                      Cliquez pour activer cette option.
-                    </p>
+              <div className={`flex h-full min-h-[72px] items-start justify-between gap-2 rounded-md border px-3 py-3 transition duration-150 ${
+                checked
+                  ? "border-[color:var(--brand-green)] bg-[color:var(--brand-green)] shadow-[0_12px_24px_rgba(56,91,42,0.15)]"
+                  : "border-[color:var(--stroke)] bg-white hover:-translate-y-1 hover:shadow-[0_8px_16px_rgba(56,91,42,0.08)]"
+              }`}>
+                <div className="space-y-0.5 flex-1 min-w-0">
+                  <p className={`text-xs font-semibold truncate ${
+                    checked ? "text-white" : "text-[color:var(--foreground)]"
+                  }`}>{option.label}</p>
+                  {option.description && (
+                    <p className={`text-xs leading-4 truncate ${
+                      checked ? "text-white/80" : "text-[color:var(--foreground-muted)]"
+                    }`}>{option.description}</p>
                   )}
                 </div>
 
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[color:var(--stroke)] bg-white transition peer-checked:border-[color:var(--brand-green)] peer-checked:bg-[color:var(--brand-green)]">
-                  <span className="h-2 w-2 rounded-full bg-white opacity-0 transition peer-checked:opacity-100" />
+                <span className={`flex-shrink-0 flex h-5 w-5 items-center justify-center rounded-full border-2 transition ${
+                  checked
+                    ? "border-white bg-transparent"
+                    : "border-[color:var(--stroke)] bg-white"
+                }`}>
+                  <span className={`h-2 w-2 rounded-full transition ${
+                    checked ? "bg-white" : "bg-transparent"
+                  }`} />
                 </span>
               </div>
             </label>

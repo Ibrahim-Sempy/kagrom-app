@@ -149,7 +149,12 @@ export function EmployeeActions({ employee }: { employee: any }) {
   return (
     <div className="flex items-center gap-2">
       <EditActionButton onClick={() => setIsOpen(true)} />
-      <DeleteActionButton action={deleteEmployeeAction} id={employee.id} />
+      <DeleteActionButton
+        action={deleteEmployeeAction}
+        id={employee.id}
+        itemName={`${employee.firstName} ${employee.lastName}`}
+        confirmMessage={`Êtes-vous sûr de vouloir supprimer l'employé ${employee.firstName} ${employee.lastName} ? Cette action est irréversible.`}
+      />
       {isOpen && (
         <EmployeeModal isOpen={isOpen} onClose={() => setIsOpen(false)} employee={employee} />
       )}

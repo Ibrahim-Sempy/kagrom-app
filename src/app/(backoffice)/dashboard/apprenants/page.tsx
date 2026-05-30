@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Prisma, Role, LearnerStatus } from "@prisma/client";
+import { Prisma, LearnerStatus } from "@prisma/client";
 import { LearnerActions } from "./ClientModals";
 import { LearnersToolbar } from "./LearnersToolbar";
 import { serializeData, formatDate } from "@/lib/utils";
@@ -30,7 +30,7 @@ type LearnersPageProps = {
 };
 
 export default async function LearnersPage({ searchParams }: LearnersPageProps) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.TRAINER, Role.HR]);
+  await requireRole(["Admin", "Manager", "Trainer", "HR"]);
 
   const params = await searchParams;
   const search = readSearchParam(params.search);

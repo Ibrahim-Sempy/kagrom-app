@@ -21,8 +21,11 @@ export default async function InvoicePrintPage({
           enrollmentModules: { include: { trainingModule: true } },
         }
       },
-      mission: true,
-      issuedBy: true,
+      assignment: {
+        include: {
+          household: true,
+        }
+      },
     },
   });
 
@@ -30,13 +33,46 @@ export default async function InvoicePrintPage({
     notFound();
   }
 
-  const amount = decimalToNumber(invoice.amount);
+  // Transformer les données pour éliminer les Decimal et les relations complexes
+  const amount = decimalToNumber(invoice.ammount);
   const paid = invoice.payments.reduce((sum, p) => sum + decimalToNumber(p.amount), 0);
   const due = amount - paid;
 
+  let clientName = "N/A";
+  let clientMatricule = "N/A";
+  let isEnrollment = false;
+  let isAssignment = false;
+
+  if (invoice.enrollment) {
+    clientName = `${invoice.enrollment.learner.firstName} ${invoice.enrollment.learner.lastName}`;
+    clientMatricule = invoice.enrollment.learner.registrationNo;
+    isEnrollment = true;
+  } else if (invoice.assignment) {
+    clientName = `${invoice.assignment.household.firstName} ${invoice.assignment.household.lastName}`;
+    isAssignment = true;
+  }
+
+  // Créer un objet sérialisable sans Decimal ni relations complexes
+  const invoiceData = {
+    invoiceNo: invoice.invoiceNo,
+    status: invoice.status,
+    createdAt: invoice.createdAt.toISOString(),
+    dueDate: invoice.dueDate.toISOString(),
+    description: invoice.description || "",
+  };
+
+  // Déstructurer immédiatement pour ne pas garder de référence à invoice
+  const {
+    invoiceNo,
+    status,
+    createdAt,
+    dueDate,
+    description,
+  } = invoiceData;
+
   return (
     <main className="min-h-screen bg-[#f1ead8] p-6 print:bg-white print:p-0 flex flex-col items-center">
-      <PrintDownloadButtons filename={`Facture_KAGROM_${invoice.invoiceNo}.pdf`} />
+      <PrintDownloadButtons filename={`Facture_KAGROM_${invoiceNo}.pdf`} />
       <div className="mt-8 mx-auto w-full max-w-3xl rounded-[36px] border border-[color:var(--stroke)] bg-white p-8 shadow-[0_24px_80px_rgba(34,48,38,0.12)] print:shadow-none print:border-none print:rounded-none print:mt-0">
         
         {/* Header */}
@@ -54,11 +90,11 @@ export default async function InvoicePrintPage({
         <div className="mt-8 rounded-[28px] bg-[#c49b38] px-6 py-6 text-white flex justify-between items-center">
           <div>
             <p className="text-xs uppercase tracking-[0.24em] text-white/80">Facture</p>
-            <h1 className="mt-2 font-display text-4xl font-bold">{invoice.invoiceNo}</h1>
+            <h1 className="mt-2 font-display text-4xl font-bold">{invoiceNo}</h1>
           </div>
           <div className="text-right">
-            <p className="text-sm font-semibold opacity-90 uppercase">{invoice.status}</p>
-            <p className="mt-1 text-xs">Émise le {formatDate(invoice.createdAt)}</p>
+            <p className="text-sm font-semibold opacity-90 uppercase">{status}</p>
+            <p className="mt-1 text-xs">Émise le {formatDate(new Date(createdAt))}</p>
           </div>
         </div>
 
@@ -66,29 +102,29 @@ export default async function InvoicePrintPage({
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           <div className="rounded-[24px] bg-[color:var(--surface-2)] p-5">
             <p className="text-sm text-[color:var(--foreground-muted)]">Facturé à</p>
-            <p className="mt-2 text-xl font-semibold">{invoice.clientName}</p>
-            {invoice.enrollment && (
+            <p className="mt-2 text-xl font-semibold">{clientName}</p>
+            {isEnrollment && (
               <p className="text-sm mt-1 text-[color:var(--foreground-muted)]">
-                Apprenant (Matricule: {invoice.enrollment.matricule})
+                Apprenant (Matricule: {clientMatricule})
               </p>
             )}
-            {invoice.mission && (
+            {isAssignment && (
               <p className="text-sm mt-1 text-[color:var(--foreground-muted)]">
-                Client Prestation (Mission: {invoice.mission.missionNo})
+                Client Prestation
               </p>
             )}
           </div>
           
           <div className="rounded-[24px] bg-[color:var(--surface-2)] p-5">
             <p className="text-sm text-[color:var(--foreground-muted)]">Date d'échéance</p>
-            <p className="mt-2 text-xl font-semibold">{formatDate(invoice.dueDate)}</p>
+            <p className="mt-2 text-xl font-semibold">{formatDate(new Date(dueDate))}</p>
           </div>
         </div>
 
         {/* Description */}
         <div className="mt-4 rounded-[24px] bg-[color:var(--surface-2)] p-5">
           <p className="text-sm text-[color:var(--foreground-muted)]">Description</p>
-          <p className="mt-2 text-lg font-medium">{invoice.description}</p>
+          <p className="mt-2 text-lg font-medium">{description}</p>
         </div>
 
         {/* Summary */}
@@ -110,7 +146,7 @@ export default async function InvoicePrintPage({
         {/* Footer */}
         <div className="mt-12 text-center text-xs text-[color:var(--foreground-muted)]">
           <p>Merci de votre confiance. Pour tout règlement, veuillez préciser le numéro de facture.</p>
-          <p className="mt-1">Généré par {invoice.issuedBy.name}</p>
+          <p className="mt-1">KAGROM SARLU</p>
         </div>
 
       </div>

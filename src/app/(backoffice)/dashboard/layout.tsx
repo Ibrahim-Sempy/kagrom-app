@@ -11,7 +11,7 @@ export default async function DashboardLayout({
   const session = await requireSession();
 
   return (
-    <DashboardShell role={session.role} userName={session.name} logoutAction={logoutAction}>
+    <DashboardShell role={session.roleName} userName={session.name} logoutAction={logoutAction}>
       {children}
     </DashboardShell>
   );

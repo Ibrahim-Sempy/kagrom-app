@@ -3,7 +3,7 @@ import { DataTable, Field, PageHeader, Panel, SelectField, StatCard, SubmitButto
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { decimalToNumber, formatCurrency, formatDate } from "@/lib/utils";
-import { CashType, Prisma, Role } from "@prisma/client";
+import { CashType, Prisma } from "@prisma/client";
 import { CaisseToolbar } from "./CaisseToolbar";
 
 export const revalidate = 0;
@@ -29,7 +29,7 @@ type CashPageProps = {
 };
 
 export default async function CashPage({ searchParams }: CashPageProps) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.ACCOUNTANT]);
+  await requireRole(["Admin", "Manager", "Accountant"]);
 
   const params = await searchParams;
   const typeFilter = readSearchParam(params.type);

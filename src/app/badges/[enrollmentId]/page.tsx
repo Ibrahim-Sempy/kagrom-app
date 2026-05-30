@@ -16,10 +16,7 @@ export default async function BadgePrintPage({
     where: { id: enrollmentId },
     include: {
       learner: true,
-      trainingSession: {
-        include: { training: true },
-      },
-      operatorType: true,
+      Session: true,
     },
   });
 
@@ -31,7 +28,7 @@ export default async function BadgePrintPage({
 
   return (
     <main className="min-h-screen bg-gray-200 p-8 print:bg-white print:p-0 flex flex-col items-center justify-center">
-      <PrintDownloadButtons filename={`Badge_KAGROM_${enrollment.matricule}.pdf`} />
+      <PrintDownloadButtons filename={`Badge_KAGROM_${enrollment.learner.registrationNo}.pdf`} />
       
       {/* Badge Container: vertical ID card format (approx. CR80 size scaled up slightly for readability) */}
       <div className="relative mx-auto w-[380px] h-[600px] overflow-hidden bg-[#f5f3ec] print:shadow-none shadow-[0_20px_60px_rgba(34,48,38,0.18)] font-sans">
@@ -83,7 +80,7 @@ export default async function BadgePrintPage({
             {enrollment.learner.firstName} <span className="uppercase text-[#c8872a]">{enrollment.learner.lastName}</span>
           </h2>
           <p className="text-[24px] font-medium text-white/90 mt-1 drop-shadow-sm">
-            {enrollment.operatorType?.name || "Opérateur"}
+            {enrollment.Session?.label || "Formation"}
           </p>
         </div>
 
@@ -92,17 +89,17 @@ export default async function BadgePrintPage({
           <div className="flex flex-col gap-3">
             <div>
               <p className="text-[14px] uppercase tracking-widest text-[#4f7f3d]/80 mb-0.5">Formation</p>
-              <p className="text-[20px] text-[#c8872a] leading-tight">{enrollment.trainingSession.training.title}</p>
+              <p className="text-[20px] text-[#c8872a] leading-tight">{enrollment.Session?.label || "Formation"}</p>
             </div>
-            
+
             <div className="flex justify-between items-end">
               <div>
                 <p className="text-[14px] uppercase tracking-widest text-[#4f7f3d]/80 mb-0.5">Matricule</p>
-                <p className="text-[19px] text-[#c8872a] leading-none">{enrollment.matricule}</p>
+                <p className="text-[19px] text-[#c8872a] leading-none">{enrollment.learner.registrationNo}</p>
               </div>
               <div className="text-right">
                 <p className="text-[14px] uppercase tracking-widest text-[#4f7f3d]/80 mb-0.5">Session</p>
-                <p className="text-[22px] text-[#c8872a] leading-none">{enrollment.trainingSession.sessionNumber}</p>
+                <p className="text-[22px] text-[#c8872a] leading-none">{enrollment.status}</p>
               </div>
             </div>
           </div>

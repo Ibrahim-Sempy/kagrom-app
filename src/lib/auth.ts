@@ -1,4 +1,3 @@
-import { Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
@@ -11,7 +10,8 @@ type SessionPayload = {
   userId: string;
   name: string;
   email: string;
-  role: Role;
+  roleId: string | null;
+  roleName: string | null;
 };
 
 function getSecret() {
@@ -81,10 +81,10 @@ export async function requireSession() {
   return session;
 }
 
-export async function requireRole(allowedRoles: Role[]) {
+export async function requireRole(allowedRoles: string[]) {
   const session = await requireSession();
 
-  if (!allowedRoles.includes(session.role)) {
+  if (!session.roleName || !allowedRoles.includes(session.roleName)) {
     redirect("/dashboard");
   }
 
@@ -100,14 +100,8 @@ export async function getCurrentUser() {
 
   return prisma.user.findUnique({
     where: { id: session.userId },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      phone: true,
+    include: {
       role: true,
-      mustChangePass: true,
-      createdAt: true,
     },
   });
 }

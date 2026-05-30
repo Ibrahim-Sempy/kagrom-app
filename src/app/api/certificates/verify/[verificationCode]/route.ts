@@ -14,9 +14,7 @@ export async function GET(
       enrollment: {
         include: {
           learner: true,
-          trainingSession: {
-            include: { training: true },
-          },
+          Session: true,
         },
       },
     },
@@ -37,8 +35,8 @@ export async function GET(
     certificateNo: certificate.certificateNo,
     issuedAt: formatDate(certificate.issuedAt),
     learner: `${certificate.enrollment.learner.firstName} ${certificate.enrollment.learner.lastName}`,
-    training: certificate.enrollment.trainingSession.training.title,
-    session: certificate.enrollment.trainingSession.name,
-    matricule: certificate.enrollment.matricule,
+    training: certificate.enrollment.Session?.label || "Formation",
+    session: certificate.enrollment.Session?.label || "Session",
+    matricule: certificate.enrollment.learner.registrationNo,
   });
 }

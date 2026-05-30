@@ -3,12 +3,15 @@ import { DataTable, Field, PageHeader, Panel, SelectField, SubmitButton } from "
 import { getCurrentUser, requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
-import { Role } from "@prisma/client";
 
 export default async function SecurityPage() {
-  await requireRole([Role.ADMIN]);
-  const [users, currentUser] = await Promise.all([
-    prisma.user.findMany({ orderBy: { createdAt: "desc" } }),
+  await requireRole(["Admin"]);
+  const [users, roles, currentUser] = await Promise.all([
+    prisma.user.findMany({
+      include: { role: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.role.findMany({ orderBy: { name: "asc" } }),
     getCurrentUser(),
   ]);
 
@@ -32,13 +35,10 @@ export default async function SecurityPage() {
                 label="Role"
                 name="role"
                 required
-                options={[
-                  { value: "ADMIN", label: "Administrateur" },
-                  { value: "MANAGER", label: "Gestionnaire" },
-                  { value: "ACCOUNTANT", label: "Comptable" },
-                  { value: "TRAINER", label: "Formateur" },
-                  { value: "HR", label: "RH" },
-                ]}
+                options={roles.map((role) => ({
+                  value: role.name,
+                  label: role.name,
+                }))}
               />
             </div>
             <div className="md:col-span-2">
@@ -63,7 +63,7 @@ export default async function SecurityPage() {
               <p className="font-semibold">{user.name}</p>
               <p className="text-xs text-[color:var(--foreground-muted)]">{user.email}</p>
             </div>,
-            user.role,
+            user.role?.name || "-",
             user.phone || "-",
             formatDate(user.createdAt),
             user.mustChangePass ? "Doit changer son mot de passe" : "Actif",

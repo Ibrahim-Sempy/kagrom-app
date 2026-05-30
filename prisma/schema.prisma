@@ -7,14 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  ADMIN
-  MANAGER
-  ACCOUNTANT
-  TRAINER
-  HR
-}
-
 enum LearnerStatus {
   ACTIVE
   COMPLETED
@@ -109,11 +101,12 @@ model User {
   name           String
   email          String    @unique
   passwordHash   String
-  role           Role
+  roleId         String?
   phone          String?
   mustChangePass Boolean   @default(false)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+  role           Role?     @relation("UserRoles", fields: [roleId], references: [id], onDelete: SetNull)
   // FIX: ces relations étaient référencées mais Invoice/Payment n'avaient pas les champs inverses
   // Supprimées car Invoice et Payment n'ont plus issuedById / recordedById dans le schéma actuel
 }
@@ -463,4 +456,40 @@ model NoteEmployee {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   personalTraining PersonalTraining @relation(fields: [personalTrainingId], references: [id], onDelete: Cascade)
+}
+
+// ─── Roles & Permissions ────────────────────────────────────────────────────
+
+model Role {
+  id          String         @id @default(cuid())
+  name        String         @unique
+  description String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  users       User[]         @relation("UserRoles")
+  permissions RolePermission[]
+  @@map("roles")
+}
+
+model Permission {
+  id          String         @id @default(cuid())
+  resource    String         // e.g., "learners", "employees", "affectations", "formations"
+  action      String         // e.g., "read", "manage", "create", "delete"
+  description String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  roles       RolePermission[]
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String     @id @default(cuid())
+  roleId       String
+  permissionId String
+  createdAt    DateTime   @default(now())
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
 }

@@ -1,4 +1,4 @@
-import { Prisma, Role } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { HouseholdForm } from "./HouseholdForm";
 import { HouseholdActions } from "./ClientModals";
 import { HouseholdsToolbar } from "./HouseholdsToolbar";
@@ -30,7 +30,7 @@ type HouseholdsPageProps = {
 };
 
 export default async function HouseholdsPage({ searchParams }: HouseholdsPageProps) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.HR]);
+  await requireRole(["Admin", "Manager", "HR"]);
 
   const params = await searchParams;
   const search = readSearchParam(params.search);

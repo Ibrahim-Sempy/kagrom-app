@@ -7,7 +7,7 @@ import { DataTable, Field, PageHeader, Panel, SelectField, SubmitButton } from "
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate, serializeData } from "@/lib/utils";
-import { EnrollmentStatus, Prisma, Role } from "@prisma/client";
+import { EnrollmentStatus, Prisma } from "@prisma/client";
 
 export const revalidate = 0;
 
@@ -32,7 +32,7 @@ type PageProps = {
 };
 
 export default async function TrainingsPage({ searchParams }: PageProps) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.TRAINER]);
+  await requireRole(["Admin", "Manager", "Trainer"]);
 
   const params = await searchParams;
 

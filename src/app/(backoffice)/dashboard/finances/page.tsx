@@ -30,7 +30,7 @@ type FinancesPageProps = {
 };
 
 export default async function FinancesPage({ searchParams }: FinancesPageProps) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.ACCOUNTANT]);
+  await requireRole(["Admin", "Manager", "Accountant"]);
 
   const params = await searchParams;
   const statusFilter = readSearchParam(params.status);

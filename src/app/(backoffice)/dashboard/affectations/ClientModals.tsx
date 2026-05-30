@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { Modal } from "@/components/Modal";
 import { Field, SelectField, SubmitButton, TextArea } from "@/components/ui";
-import { updateAssignmentAction, deleteAssignmentAction } from "@/app/actions";
+import { updateAssignmentAction, deleteAssignmentAction, createInvoiceFromAssignmentAction } from "@/app/actions";
 import { EditActionButton, DeleteActionButton } from "@/components/TableActions";
 import { toast } from "sonner";
+import { Receipt } from "lucide-react";
 
 const assignmentStatusOptions = [
   { value: "ACTIVE", label: "Active" },
@@ -121,11 +122,37 @@ export function AssignmentActions({
   households: Array<{ value: string; label: string }>;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isCreatingInvoice, setIsCreatingInvoice] = useState(false);
+
+  const handleCreateInvoice = async () => {
+    try {
+      setIsCreatingInvoice(true);
+      await createInvoiceFromAssignmentAction(assignment.id);
+      toast.success("Facture créée avec succès");
+    } catch (error) {
+      toast.error("Erreur lors de la création de la facture");
+    } finally {
+      setIsCreatingInvoice(false);
+    }
+  };
 
   return (
     <div className="flex items-center gap-2">
+      <button
+        onClick={handleCreateInvoice}
+        disabled={isCreatingInvoice}
+        className="inline-flex items-center justify-center h-9 w-9 rounded-md border border-[color:var(--stroke)] text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-2)] disabled:opacity-50 disabled:cursor-not-allowed"
+        title="Générer une facture"
+      >
+        <Receipt className="h-4 w-4" />
+      </button>
       <EditActionButton onClick={() => setIsOpen(true)} />
-      <DeleteActionButton action={deleteAssignmentAction} id={assignment.id} />
+      <DeleteActionButton
+        action={deleteAssignmentAction}
+        id={assignment.id}
+        itemName={`Affectation #${assignment.id.slice(-6)}`}
+        confirmMessage="Êtes-vous sûr de vouloir supprimer cette affectation ? Cette action est irréversible."
+      />
       {isOpen && (
         <AssignmentModal
           isOpen={isOpen}

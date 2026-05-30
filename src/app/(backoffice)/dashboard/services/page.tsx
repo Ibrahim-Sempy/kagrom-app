@@ -4,12 +4,11 @@ import { Field, PageHeader, Panel, SubmitButton, TextArea } from "@/components/u
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { serializeData } from "@/lib/utils";
-import { Role } from "@prisma/client";
 
 export const revalidate = 0;
 
 export default async function ServicesPage() {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.HR]);
+  await requireRole(["Admin", "Manager", "HR"]);
 
   const services = await prisma.service.findMany({ orderBy: { label: "asc" } });
 

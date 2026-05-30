@@ -4,14 +4,13 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, LogOut, Search, Menu } from "lucide-react";
-import { Role } from "@prisma/client";
 import { Brand } from "@/components/brand";
 import { navigationItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
 type DashboardShellProps = {
   children: ReactNode;
-  role: Role;
+  role: string | null;
   userName: string;
   logoutAction: (formData: FormData) => void | Promise<void>;
 };
@@ -19,7 +18,7 @@ type DashboardShellProps = {
 export function DashboardShell({ children, role, userName, logoutAction }: DashboardShellProps) {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const items = navigationItems.filter((item) => item.roles.includes(role));
+  const items = navigationItems.filter((item) => role && item.roles.includes(role));
   const sections = Array.from(new Set(items.map((item) => item.section).filter(Boolean)));
   
   const activeItem = items.find((item) => item.href === pathname);

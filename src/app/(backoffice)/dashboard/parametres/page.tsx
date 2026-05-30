@@ -25,10 +25,9 @@ import { DataTable, Field, TextArea, Panel, SelectField,  SubmitButton } from "@
 import { serializeData } from "@/lib/utils";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Role } from "@prisma/client";
 
 export default async function SettingsPage() {
-  await requireRole([Role.ADMIN]);
+  await requireRole(["Admin"]);
 
   const [sessions, locations, durations, operatorTypes, modules, modes, installments, availabilities, services] = await Promise.all([
     prisma.session.findMany({ orderBy: { label: "asc" } }),

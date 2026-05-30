@@ -72,7 +72,12 @@ export function EnrollmentActions({ enrollment, sessions, modules, locations, du
   return (
     <div className="flex items-center gap-2 border-t border-[color:var(--stroke)] mt-3 pt-3">
       <EditActionButton onClick={() => setIsOpen(true)} />
-      <DeleteActionButton action={deleteEnrollmentAction} id={enrollment.id} />
+      <DeleteActionButton
+        action={deleteEnrollmentAction}
+        id={enrollment.id}
+        itemName={`Inscription #${enrollment.id.slice(-6)}`}
+        confirmMessage="Êtes-vous sûr de vouloir supprimer cette inscription ? Cette action est irréversible."
+      />
       {isOpen && (
         <EnrollmentModal
           isOpen={isOpen}

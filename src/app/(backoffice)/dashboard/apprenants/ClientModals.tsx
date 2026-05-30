@@ -55,7 +55,12 @@ export function LearnerActions({ learner }: { learner: any }) {
   return (
     <div className="flex items-center gap-2">
       <EditActionButton onClick={() => setIsOpen(true)} />
-      <DeleteActionButton action={deleteLearnerAction} id={learner.id} />
+      <DeleteActionButton
+        action={deleteLearnerAction}
+        id={learner.id}
+        itemName={`${learner.firstName} ${learner.lastName}`}
+        confirmMessage={`Êtes-vous sûr de vouloir supprimer l'apprenant ${learner.firstName} ${learner.lastName} ? Cette action est irréversible.`}
+      />
       {isOpen && <LearnerModal isOpen={isOpen} onClose={() => setIsOpen(false)} learner={learner} />}
     </div>
   );

@@ -1,4 +1,4 @@
-import { Prisma, Role } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -48,7 +48,7 @@ type NotesPageProps = {
 };
 
 export default async function NotesPage({ searchParams }: NotesPageProps) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.TRAINER, Role.HR]);
+  await requireRole(["Admin", "Manager", "Trainer", "HR"]);
 
   const params = await searchParams;
   const activeTab = readSearchParam(params.tab) === "employees" ? "employees" : "learners";

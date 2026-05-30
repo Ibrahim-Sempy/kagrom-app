@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Prisma, Role } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -42,7 +42,7 @@ type PaymentsPageProps = {
 };
 
 export default async function PaymentsPage({ searchParams }: PaymentsPageProps) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.ACCOUNTANT]);
+  await requireRole(["Admin", "Manager", "Accountant"]);
 
   const params = await searchParams;
   const invoiceId = readSearchParam(params.invoiceId);

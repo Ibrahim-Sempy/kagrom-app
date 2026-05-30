@@ -6,10 +6,9 @@ import { DocumentSelect } from "./DocumentSelect";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
-import { Role } from "@prisma/client";
 
 export default async function DocumentsPage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.ACCOUNTANT, Role.TRAINER]);
+  await requireRole(["Admin", "Manager", "Accountant", "Trainer"]);
   const searchParams = await props.searchParams;
 
   const [enrollments, documents] = await Promise.all([

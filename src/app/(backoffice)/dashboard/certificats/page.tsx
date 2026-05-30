@@ -3,7 +3,7 @@ import { DataTable, PageHeader, Panel } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
-import { Prisma, Role } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { CertificatsToolbar } from "./CertificatsToolbar";
 
 export const revalidate = 0;
@@ -29,7 +29,7 @@ type CertificatsPageProps = {
 };
 
 export default async function CertificatesPage({ searchParams }: CertificatsPageProps) {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.TRAINER]);
+  await requireRole(["Admin", "Manager", "Trainer"]);
 
   const params = await searchParams;
   const search = readSearchParam(params.search);

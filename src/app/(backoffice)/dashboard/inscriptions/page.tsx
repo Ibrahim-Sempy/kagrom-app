@@ -3,14 +3,13 @@ import { Field, PageHeader, Panel, SelectField, SubmitButton } from "@/component
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate, nextCode } from "@/lib/utils";
-import { Role } from "@prisma/client";
+import { ModuleSelector } from "./ModuleSelector";
 
 export default async function EnrollmentsPage() {
-  await requireRole([Role.ADMIN, Role.MANAGER, Role.TRAINER]);
+  await requireRole(["Admin", "Manager", "Trainer"]);
 
-  const [sessions, operatorTypes, modules, locations, durations, paymentModes] = await Promise.all([
+  const [sessions, modules, locations, durations, paymentModes] = await Promise.all([
     prisma.session.findMany({ orderBy: { startDate: "desc" }}),
-    prisma.operatorType.findMany({ orderBy: { name: "asc" } }),
     prisma.trainingModule.findMany({ orderBy: { name: "asc" } }),
     prisma.trainingLocation.findMany({ orderBy: { name: "asc" } }),
     prisma.durationOption.findMany({ orderBy: { label: "asc" } }),
@@ -68,8 +67,9 @@ export default async function EnrollmentsPage() {
               {/* <i className="bi bi-person-fill me-2"></i> */}
               Formations 
             </div>
-            <SelectField label="Type Operateur" name="operatorTypeId" options={operatorTypes.map((item) => ({ value: item.id, label: item.name }))} />
-            <SelectField label="Module" name="trainingModuleIds" options={modules.map((item) => ({ value: item.id, label: item.name }))} />
+            <div className="md:col-span-3">
+              <ModuleSelector modules={modules} />
+            </div>
             <SelectField label="Lieu de Formation" name="trainingLocationId" options={locations.map((item) => ({ value: item.id, label: item.name }))} />
             <SelectField label="Duree" name="durationOptionId" options={durations.map((item) => ({ value: item.id, label: item.label }))} />
             <Field label="Date d'Inscription" name="registrationDate" type="date" required />
