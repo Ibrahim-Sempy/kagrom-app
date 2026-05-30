@@ -138,7 +138,14 @@ export const navigationItems: {
   },
   {
     href: "/dashboard/securite",
-    label: "Utilisateurs & Roles",
+    label: "Utilisateurs",
+    icon: ShieldCheck,
+    section: "Configuration",
+    roles: ["Admin"],
+  },
+  {
+    href: "/dashboard/roles",
+    label: "Rôles & Permissions",
     icon: ShieldCheck,
     section: "Configuration",
     roles: ["Admin"],

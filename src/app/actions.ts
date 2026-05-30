@@ -1157,4 +1157,112 @@ export async function createEmployeeTrainingAction(formData: FormData) {
   revalidatePath("/dashboard/formations-employes");
 }
 
+// ─── Roles & Permissions Management ────────────────────────────────────────
+
+export async function createRoleAction(formData: FormData) {
+  await requireRole(["Admin"]);
+
+  const name = getString(formData, "name").toUpperCase();
+  const description = getString(formData, "description");
+
+  if (!name) {
+    throw new Error("Le nom du rôle est requis");
+  }
+
+  await prisma.role.create({
+    data: { name, description },
+  });
+
+  revalidatePath("/dashboard/securite");
+}
+
+export async function updateRoleAction(formData: FormData) {
+  await requireRole(["Admin"]);
+
+  const roleId = getString(formData, "roleId");
+  const name = getString(formData, "name").toUpperCase();
+  const description = getString(formData, "description");
+
+  if (!roleId || !name) {
+    throw new Error("Les données requises sont manquantes");
+  }
+
+  await prisma.role.update({
+    where: { id: roleId },
+    data: { name, description },
+  });
+
+  revalidatePath("/dashboard/securite");
+}
+
+export async function deleteRoleAction(roleId: string) {
+  await requireRole(["Admin"]);
+
+  const adminRole = await prisma.role.findUnique({
+    where: { name: "Admin" },
+  });
+
+  if (!adminRole || roleId === adminRole.id) {
+    throw new Error("Impossible de supprimer le rôle Admin");
+  }
+
+  const usersWithRole = await prisma.user.count({
+    where: { roleId },
+  });
+
+  if (usersWithRole > 0) {
+    throw new Error("Impossible de supprimer un rôle qui est assigné à des utilisateurs");
+  }
+
+  await prisma.role.delete({
+    where: { id: roleId },
+  });
+
+  revalidatePath("/dashboard/securite");
+}
+
+export async function assignPermissionsToRoleAction(formData: FormData) {
+  await requireRole(["Admin"]);
+
+  const roleId = getString(formData, "roleId");
+  const permissionIds = formData.getAll("permissionIds").map(String).filter(Boolean);
+
+  if (!roleId) {
+    throw new Error("Le rôle est requis");
+  }
+
+  await prisma.rolePermission.deleteMany({
+    where: { roleId },
+  });
+
+  if (permissionIds.length > 0) {
+    await prisma.rolePermission.createMany({
+      data: permissionIds.map((permissionId) => ({
+        roleId,
+        permissionId,
+      })),
+    });
+  }
+
+  revalidatePath("/dashboard/securite");
+}
+
+export async function assignRoleToUserAction(formData: FormData) {
+  await requireRole(["Admin"]);
+
+  const userId = getString(formData, "userId");
+  const roleId = getString(formData, "roleId");
+
+  if (!userId || !roleId) {
+    throw new Error("L'utilisateur et le rôle sont requis");
+  }
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { roleId },
+  });
+
+  revalidatePath("/dashboard/securite");
+}
+
 
