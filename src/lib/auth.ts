@@ -105,3 +105,44 @@ export async function getCurrentUser() {
     },
   });
 }
+
+export async function getUserPermissions(userId: string): Promise<Set<string>> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      role: {
+        include: {
+          permissions: {
+            include: {
+              permission: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!user?.role?.permissions) {
+    return new Set();
+  }
+
+  return new Set(
+    user.role.permissions.map((rp) => `${rp.permission.resource}:${rp.permission.action}`)
+  );
+}
+
+export async function hasPermission(userId: string, resource: string, action: string): Promise<boolean> {
+  const permissions = await getUserPermissions(userId);
+  return permissions.has(`${resource}:${action}`);
+}
+
+export async function requirePermission(resource: string, action: string) {
+  const session = await requireSession();
+  const hasAccess = await hasPermission(session.userId, resource, action);
+
+  if (!hasAccess) {
+    redirect("/dashboard");
+  }
+
+  return session;
+}

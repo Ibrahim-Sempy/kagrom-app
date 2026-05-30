@@ -3,7 +3,7 @@
 import { AssignmentStatus, CashType, InvoiceStatus, PaymentStatus, matrialStatus, typeOfId, avisType } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createSession, destroySession, hashPassword, requireRole, verifyPassword } from "@/lib/auth";
+import { createSession, destroySession, hashPassword, requireRole, requirePermission, verifyPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { saveUploadedImage } from "@/lib/uploads";
 import { nextCode } from "@/lib/utils";
@@ -98,7 +98,7 @@ export async function updatePasswordAction(formData: FormData) {
 // ─── Learners ────────────────────────────────────────────────────────────────
 
 export async function createLearnerAction(formData: FormData) {
-  await requireRole(["Admin", "Manager", "Trainer", "HR"]);
+  await requirePermission("learners", "manage");
   const photoUrl = await saveUploadedImage(formData.get("photo") as File | null);
 
   await prisma.learner.create({
@@ -150,7 +150,7 @@ export async function updateLearnerAction(id: string, formData: FormData) {
 }
 
 export async function deleteLearnerAction(id: string) {
-  await requireRole(["Admin", "Manager"]);
+  await requirePermission("learners", "manage");
   await prisma.learner.delete({ where: { id } });
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/apprenants");
@@ -198,7 +198,7 @@ export async function deleteTrainingSessionAction(id: string) {
 // ─── Enrollments ─────────────────────────────────────────────────────────────
 
 export async function createEnrollmentAction(formData: FormData) {
-  await requireRole(["Admin", "Manager", "Trainer"]);
+  await requirePermission("formations", "manage");
   const photoUrl = await saveUploadedImage(formData.get("photo") as File | null);
 
   const registrationFee = getNumber(formData, "registrationFee");
@@ -358,7 +358,7 @@ export async function updateEnrollmentAction(id: string, formData: FormData) {
 }
 
 export async function deleteEnrollmentAction(id: string) {
-  await requireRole(["Admin", "Manager"]);
+  await requirePermission("formations", "manage");
   await prisma.enrollment.delete({ where: { id } });
   revalidatePath("/dashboard/inscriptions");
 }
@@ -698,7 +698,7 @@ export async function createCashEntryAction(formData: FormData) {
 // ─── Employees ────────────────────────────────────────────────────────────────
 
 export async function createEmployeeAction(formData: FormData) {
-  await requireRole(["Admin", "Manager", "HR"]);
+  await requirePermission("employees", "manage");
 
   const availabilityIds = formData.getAll("availabilityIds").map(String).filter(Boolean);
   const posteIds = formData.getAll("posteIds").map(String).filter(Boolean);
@@ -785,7 +785,7 @@ export async function updateEmployeeAction(id: string, formData: FormData) {
 }
 
 export async function deleteEmployeeAction(id: string) {
-  await requireRole(["Admin", "Manager"]);
+  await requirePermission("employees", "manage");
   await prisma.employee.delete({ where: { id } });
   revalidatePath("/dashboard/employes");
 }
@@ -840,7 +840,7 @@ export async function deleteHouseholdAction(id: string) {
 // ─── Assignments ──────────────────────────────────────────────────────────────
 
 export async function createAssignmentAction(formData: FormData) {
-  await requireRole(["Admin", "Manager", "HR"]);
+  await requirePermission("affectations", "manage");
 
   const horaireIds = formData.getAll("horaireIds").map(String).filter(Boolean);
   const serviceIds = formData.getAll("serviceIds").map(String).filter(Boolean);
@@ -891,7 +891,7 @@ export async function updateAssignmentAction(id: string, formData: FormData) {
 }
 
 export async function deleteAssignmentAction(id: string) {
-  await requireRole(["Admin", "Manager"]);
+  await requirePermission("affectations", "manage");
   await prisma.assignment.delete({ where: { id } });
   revalidatePath("/dashboard/affectations");
 }
@@ -1114,7 +1114,7 @@ export async function createInvoiceFromAssignmentAction(assignmentId: string) {
 // ─── Delete Invoice ──────────────────────────────────────────────────────────
 
 export async function deleteInvoiceAction(invoiceId: string) {
-  await requireRole(["Admin", "Manager", "Accountant"]);
+  await requirePermission("invoices", "manage");
 
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },
