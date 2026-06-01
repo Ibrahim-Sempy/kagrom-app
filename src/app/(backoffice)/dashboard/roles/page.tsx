@@ -1,16 +1,21 @@
-import { assignPermissionsToRoleAction, assignRoleToUserAction, createRoleAction, deleteRoleAction, updateRoleAction } from "@/app/actions";
+import { assignRoleToUserAction, createRoleAction, deleteRoleAction } from "@/app/actions";
 import { Field, Panel, SubmitButton } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { formatDate } from "@/lib/utils";
 import { Trash2 } from "lucide-react";
+import { RolePermissionsManager } from "./RolePermissionsManager";
 
 export default async function RolesPage() {
   await requireRole(["Admin"]);
 
   const [roles, permissions, users] = await Promise.all([
     prisma.role.findMany({
-      include: { permissions: true, users: true },
+      include: {
+        permissions: {
+          include: { permission: true }
+        },
+        users: true
+      },
       orderBy: { name: "asc" },
     }),
     prisma.permission.findMany({
@@ -21,6 +26,15 @@ export default async function RolesPage() {
       orderBy: { createdAt: "desc" },
     }),
   ]);
+
+  // Transform roles to include permission details
+  const rolesWithPermissions = roles.map((role) => ({
+    id: role.id,
+    name: role.name,
+    description: role.description,
+    permissions: role.permissions,
+    users: role.users,
+  }));
 
   const rolesList = roles.map((role) => ({
     id: role.id,
@@ -87,55 +101,12 @@ export default async function RolesPage() {
         </div>
       </Panel>
 
-      {/* Affectation des Permissions aux Rôles */}
-      <Panel title="Affectation des Permissions" description="Assignez les permissions à chaque rôle.">
-        <div className="space-y-4">
-          {rolesList.map((role) => {
-            const roleData = roles.find((r) => r.id === role.id);
-            if (!roleData) return null;
-
-            const assignedPermissions = roleData.permissions.map((p) => p.id);
-
-            return (
-              <form key={role.id} action={assignPermissionsToRoleAction} className="rounded-md border border-[color:var(--stroke)] bg-[linear-gradient(180deg,rgba(255,255,255,1),rgba(246,240,225,0.55))] p-4">
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h4 className="font-semibold">{role.name}</h4>
-                    <p className="text-xs text-[color:var(--foreground-muted)]">{role.description}</p>
-                  </div>
-                </div>
-
-                <input type="hidden" name="roleId" value={role.id} />
-
-                <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                  {permissions.map((perm) => (
-                    <label key={perm.id} className="flex items-center gap-2 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        name="permissionIds"
-                        value={perm.id}
-                        defaultChecked={assignedPermissions.includes(perm.id)}
-                        className="h-4 w-4 rounded border-[color:var(--stroke)] text-[color:var(--brand-green)]"
-                      />
-                      <span className="text-sm">
-                        <span className="font-medium">{perm.resource}</span>
-                        {" "}
-                        <span className="text-[color:var(--foreground-muted)]">({perm.action})</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-
-                <button
-                  type="submit"
-                  className="mt-4 px-4 py-2 rounded-md bg-[color:var(--brand-green)] text-white text-sm font-medium hover:bg-[color:var(--brand-green-strong)] transition"
-                >
-                  Mettre à jour les permissions
-                </button>
-              </form>
-            );
-          })}
-        </div>
+      {/* Gestion des Permissions par Rôle */}
+      <Panel title="Gestion des Permissions" description="Sélectionnez un rôle et configurez ses permissions.">
+        <RolePermissionsManager
+          roles={rolesWithPermissions}
+          allPermissions={permissions}
+        />
       </Panel>
 
       {/* Affectation des Rôles aux Utilisateurs */}
