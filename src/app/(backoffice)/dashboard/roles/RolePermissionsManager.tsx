@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import { updateRolePermissionsAction } from "@/app/actions";
 
@@ -49,18 +49,21 @@ export function RolePermissionsManager({
 
   const selectedRole = roles.find((r) => r.id === selectedRoleId);
 
+  // Initialize permissions when component mounts or when selectedRoleId changes
+  useEffect(() => {
+    if (selectedRole) {
+      const permIds = new Set(
+        selectedRole.permissions.map((rp) => rp.permission.id)
+      );
+      setSelectedPermissions(permIds);
+    }
+  }, [selectedRoleId, selectedRole]);
+
   const handleRoleChange = useCallback(
     (roleId: string) => {
       setSelectedRoleId(roleId);
-      const role = roles.find((r) => r.id === roleId);
-      if (role) {
-        const permIds = new Set(
-          role.permissions.map((rp) => rp.permission.id)
-        );
-        setSelectedPermissions(permIds);
-      }
     },
-    [roles]
+    []
   );
 
   const togglePermission = (permissionId: string) => {
@@ -81,10 +84,17 @@ export function RolePermissionsManager({
     try {
       setIsSaving(true);
       const permissionIds = Array.from(selectedPermissions);
-      await updateRolePermissionsAction(selectedRole.id, permissionIds);
-      toast.success(`Permissions du rôle ${selectedRole.name} mises à jour`);
+      const result = await updateRolePermissionsAction(selectedRole.id, permissionIds);
+
+      if (result?.success) {
+        toast.success(`✅ Permissions du rôle ${selectedRole.name} mises à jour avec succès`);
+        // Reload page to get fresh data
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
     } catch (error) {
-      toast.error("Erreur lors de la mise à jour des permissions");
+      toast.error("❌ Erreur lors de la mise à jour des permissions");
       console.error(error);
     } finally {
       setIsSaving(false);

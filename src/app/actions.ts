@@ -1269,24 +1269,31 @@ export async function updateRolePermissionsAction(
   roleId: string,
   permissionIds: string[]
 ) {
-  await requirePermission("roles", "manage");
+  // Require admin access for managing role permissions
+  await requireRole(["Admin"]);
 
-  // Supprimer toutes les permissions actuelles du rôle
-  await prisma.rolePermission.deleteMany({
-    where: { roleId },
-  });
-
-  // Ajouter les nouvelles permissions
-  if (permissionIds.length > 0) {
-    await prisma.rolePermission.createMany({
-      data: permissionIds.map((permissionId) => ({
-        roleId,
-        permissionId,
-      })),
+  try {
+    // Supprimer toutes les permissions actuelles du rôle
+    await prisma.rolePermission.deleteMany({
+      where: { roleId },
     });
-  }
 
-  revalidatePath("/dashboard/roles");
+    // Ajouter les nouvelles permissions
+    if (permissionIds.length > 0) {
+      await prisma.rolePermission.createMany({
+        data: permissionIds.map((permissionId) => ({
+          roleId,
+          permissionId,
+        })),
+      });
+    }
+
+    revalidatePath("/dashboard/roles");
+    return { success: true };
+  } catch (error) {
+    console.error("Erreur lors de la mise à jour des permissions:", error);
+    throw new Error("Impossible de mettre à jour les permissions");
+  }
 }
 
 
