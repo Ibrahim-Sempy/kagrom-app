@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { logoutAction } from "@/app/actions";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { requireSession, getUserPermissions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export default async function DashboardLayout({
   children,
