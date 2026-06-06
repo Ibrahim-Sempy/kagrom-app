@@ -23,6 +23,7 @@ export const navigationItems: {
   icon: any;
   section: string | null;
   roles: string[];
+  requiredPermissions?: string[]; // e.g., ["learners:read", "enrollments:read"]
 }[] = [
   {
     href: "/dashboard",
@@ -37,6 +38,7 @@ export const navigationItems: {
     icon: UserRoundPlus,
     section: "Formation",
     roles: ["Admin", "Manager", "Trainer", "HR"],
+    requiredPermissions: ["enrollments:read"],
   },
   {
     href: "/dashboard/apprenants",
@@ -44,6 +46,7 @@ export const navigationItems: {
     icon: Users,
     section: "Formation",
     roles: ["Admin", "Manager", "Trainer"],
+    requiredPermissions: ["learners:read"],
   },
   {
     href: "/dashboard/paiements",
@@ -51,6 +54,7 @@ export const navigationItems: {
     icon: ReceiptText,
     section: "Formation",
     roles: ["Admin", "Manager", "Accountant"],
+    requiredPermissions: ["payments:read"],
   },
   {
     href: "/dashboard/notes-evaluations",
@@ -58,6 +62,7 @@ export const navigationItems: {
     icon: Star,
     section: "Formation",
     roles: ["Admin", "Manager", "Trainer"],
+    requiredPermissions: ["notes:read"],
   },
   {
     href: "/dashboard/gestion-caisse",
@@ -65,6 +70,7 @@ export const navigationItems: {
     icon: HandCoins,
     section: "Formation",
     roles: ["Admin", "Manager", "Accountant"],
+    requiredPermissions: ["cash_entries:read"],
   },
   {
     href: "/dashboard/documents",
@@ -72,6 +78,7 @@ export const navigationItems: {
     icon: FileText,
     section: "Formation",
     roles: ["Admin", "Manager", "Accountant", "Trainer"],
+    requiredPermissions: ["certificates:read"],
   },
   {
     href: "/dashboard/factures",
@@ -79,6 +86,7 @@ export const navigationItems: {
     icon: Receipt,
     section: "Formation",
     roles: ["Admin", "Manager", "Accountant"],
+    requiredPermissions: ["invoices:read"],
   },
   {
     href: "/dashboard/services",
@@ -86,6 +94,7 @@ export const navigationItems: {
     icon: BriefcaseBusiness,
     section: "Services Ménagers",
     roles: ["Admin", "Manager", "HR"],
+    requiredPermissions: ["services_ref:read"],
   },
   {
     href: "/dashboard/employes",
@@ -93,6 +102,7 @@ export const navigationItems: {
     icon: UserSquare2,
     section: "Services Ménagers",
     roles: ["Admin", "Manager", "HR"],
+    requiredPermissions: ["employees:read"],
   },
   {
     href: "/dashboard/foyers",
@@ -100,6 +110,7 @@ export const navigationItems: {
     icon: House,
     section: "Services Ménagers",
     roles: ["Admin", "Manager", "HR"],
+    requiredPermissions: ["households:read"],
   },
   {
     href: "/dashboard/affectations",
@@ -107,6 +118,7 @@ export const navigationItems: {
     icon: Waypoints,
     section: "Services Ménagers",
     roles: ["Admin", "Manager", "HR"],
+    requiredPermissions: ["assignments:read"],
   },
   {
     href: "/dashboard/formations-employes",
@@ -114,6 +126,7 @@ export const navigationItems: {
     icon: GraduationCap,
     section: "Services Ménagers",
     roles: ["Admin", "Manager", "HR", "Trainer"],
+    requiredPermissions: ["employees:read"],
   },
   {
     href: "/dashboard/certificats",
@@ -121,6 +134,7 @@ export const navigationItems: {
     icon: BadgeCheck,
     section: "Documents",
     roles: ["Admin", "Manager", "Trainer"],
+    requiredPermissions: ["certificates:read"],
   },
   {
     href: "/dashboard/formations",
@@ -128,6 +142,7 @@ export const navigationItems: {
     icon: GraduationCap,
     section: "Documents",
     roles: ["Admin", "Manager", "Trainer"],
+    requiredPermissions: ["training_sessions:read"],
   },
   {
     href: "/dashboard/parametres",

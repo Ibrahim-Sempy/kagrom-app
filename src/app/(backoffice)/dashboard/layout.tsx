@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { logoutAction } from "@/app/actions";
 import { DashboardShell } from "@/components/dashboard-shell";
-import { requireSession } from "@/lib/auth";
+import { requireSession, getUserPermissions } from "@/lib/auth";
 
 export default async function DashboardLayout({
   children,
@@ -9,9 +9,16 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   const session = await requireSession();
+  const permissions = await getUserPermissions(session.userId);
+  const userPermissions = Array.from(permissions);
 
   return (
-    <DashboardShell role={session.roleName} userName={session.name} logoutAction={logoutAction}>
+    <DashboardShell
+      role={session.roleName}
+      userName={session.name}
+      logoutAction={logoutAction}
+      userPermissions={userPermissions}
+    >
       {children}
     </DashboardShell>
   );

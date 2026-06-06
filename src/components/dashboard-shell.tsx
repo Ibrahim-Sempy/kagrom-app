@@ -13,12 +13,28 @@ type DashboardShellProps = {
   role: string | null;
   userName: string;
   logoutAction: (formData: FormData) => void | Promise<void>;
+  userPermissions?: string[]; // e.g., ["learners:read", "enrollments:manage"]
 };
 
-export function DashboardShell({ children, role, userName, logoutAction }: DashboardShellProps) {
+export function DashboardShell({ children, role, userName, logoutAction, userPermissions = [] }: DashboardShellProps) {
   const pathname = usePathname();
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const items = navigationItems.filter((item) => role && item.roles.includes(role));
+
+  // Filter items based on role OR permissions
+  const items = navigationItems.filter((item) => {
+    // If user has the role, show it
+    if (role && item.roles.includes(role)) {
+      return true;
+    }
+
+    // If permissions are specified, check if user has the required permissions
+    if (item.requiredPermissions && userPermissions.length > 0) {
+      return item.requiredPermissions.some((perm) => userPermissions.includes(perm));
+    }
+
+    return false;
+  });
+
   const sections = Array.from(new Set(items.map((item) => item.section).filter(Boolean)));
   
   const activeItem = items.find((item) => item.href === pathname);
