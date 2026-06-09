@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 import { Prisma } from "@prisma/client";
@@ -29,7 +29,7 @@ type CertificatsPageProps = {
 };
 
 export default async function CertificatesPage({ searchParams }: CertificatsPageProps) {
-  await requireRole(["Admin", "Manager", "Trainer"]);
+  await requirePermission("certificates", "read");
 
   const params = await searchParams;
   const search = readSearchParam(params.search);

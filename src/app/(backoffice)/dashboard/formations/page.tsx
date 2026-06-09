@@ -4,7 +4,7 @@ import { EnrollmentActions } from "./ClientModals";
 import { SessionActions } from "./SessionActions";
 import { EnrollmentsToolbar } from "./EnrollmentsToolbar";
 import { DataTable, Field, PageHeader, Panel, SelectField, SubmitButton } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate, serializeData } from "@/lib/utils";
 import { EnrollmentStatus, Prisma } from "@prisma/client";
@@ -32,7 +32,7 @@ type PageProps = {
 };
 
 export default async function TrainingsPage({ searchParams }: PageProps) {
-  await requireRole(["Admin", "Manager", "Trainer"]);
+  await requirePermission("training_sessions", "read");
 
   const params = await searchParams;
 

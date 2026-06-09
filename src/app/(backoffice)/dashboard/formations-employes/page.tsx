@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { PageHeader, Panel, SelectField, Field, SubmitButton } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { FormationsEmployesToolbar } from "./FormationsEmployesToolbar";
 import { createEmployeeTrainingAction } from "@/app/actions";
@@ -23,7 +23,7 @@ export default async function FormationsEmployesPage({
 }: {
   searchParams: SearchParams;
 }) {
-  await requireRole(["Admin", "Manager", "HR", "Trainer"]);
+  await requirePermission("employees", "read");
 
   const params = await searchParams;
   const search = params.search ?? "";

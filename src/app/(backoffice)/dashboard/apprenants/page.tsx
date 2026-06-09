@@ -4,7 +4,7 @@ import { LearnerActions } from "./ClientModals";
 import { LearnersToolbar } from "./LearnersToolbar";
 import { serializeData, formatDate } from "@/lib/utils";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const revalidate = 0;
@@ -30,7 +30,7 @@ type LearnersPageProps = {
 };
 
 export default async function LearnersPage({ searchParams }: LearnersPageProps) {
-  await requireRole(["Admin", "Manager", "Trainer", "HR"]);
+  await requirePermission("learners", "read");
 
   const params = await searchParams;
   const search = readSearchParam(params.search);

@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { decimalToNumber, formatDate } from "@/lib/utils";
 import { EmployeeNotesForm } from "./EmployeeNotesForm";
@@ -48,7 +48,7 @@ type NotesPageProps = {
 };
 
 export default async function NotesPage({ searchParams }: NotesPageProps) {
-  await requireRole(["Admin", "Manager", "Trainer", "HR"]);
+  await requirePermission("notes", "read");
 
   const params = await searchParams;
   const activeTab = readSearchParam(params.tab) === "employees" ? "employees" : "learners";

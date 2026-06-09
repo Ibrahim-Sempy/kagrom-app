@@ -3,12 +3,12 @@ import { redirect } from "next/navigation";
 import { createEnrollmentInvoiceAction } from "@/app/actions";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
 import { DocumentSelect } from "./DocumentSelect";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 
 export default async function DocumentsPage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
-  await requireRole(["Admin", "Manager", "Accountant", "Trainer"]);
+  await requirePermission("certificates", "read");
   const searchParams = await props.searchParams;
 
   const [enrollments, documents] = await Promise.all([

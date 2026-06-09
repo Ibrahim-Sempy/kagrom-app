@@ -1,12 +1,12 @@
 import { createEnrollmentAction } from "@/app/actions";
 import { Field, PageHeader, Panel, SelectField, SubmitButton } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate, nextCode } from "@/lib/utils";
 import { ModuleSelector } from "./ModuleSelector";
 
 export default async function EnrollmentsPage() {
-  await requireRole(["Admin", "Manager", "Trainer"]);
+  await requirePermission("enrollments", "read");
 
   const [sessions, modules, locations, durations, paymentModes] = await Promise.all([
     prisma.session.findMany({ orderBy: { startDate: "desc" }}),

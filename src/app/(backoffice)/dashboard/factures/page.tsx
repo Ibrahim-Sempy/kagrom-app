@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { PageHeader, Panel } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { decimalToNumber, formatCurrency, formatDate } from "@/lib/utils";
 import Link from "next/link";
@@ -26,7 +26,7 @@ function parsePage(value: string, fallback: number) {
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50] as const;
 
 export default async function FacturesPage({ searchParams }: { searchParams: SearchParams }) {
-  await requireRole(["Admin", "Manager", "Accountant"]);
+  await requirePermission("invoices", "read");
 
   const params = await searchParams;
   const status = readSearchParam(params.status);

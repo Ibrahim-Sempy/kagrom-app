@@ -1,14 +1,14 @@
 import { createServiceAction } from "@/app/actions";
 import { ServicesClientManager } from "./ServicesClientManager";
 import { Field, PageHeader, Panel, SubmitButton, TextArea } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { serializeData } from "@/lib/utils";
 
 export const revalidate = 0;
 
 export default async function ServicesPage() {
-  await requireRole(["Admin", "Manager", "HR"]);
+  await requirePermission("services_ref", "read");
 
   const services = await prisma.service.findMany({ orderBy: { label: "asc" } });
 

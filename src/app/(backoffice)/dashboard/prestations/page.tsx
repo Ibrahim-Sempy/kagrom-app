@@ -1,11 +1,11 @@
 import { PageHeader } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PrestationsClientManager } from "./ClientManager";
 import { serializeData } from "@/lib/utils";
 
 export default async function ServicesPage() {
-  await requireRole(["Admin", "Manager", "HR"]);
+  await requirePermission("employees", "read");
 
   const learners = await prisma.learner.findMany({ orderBy: { createdAt: "desc" } });
 

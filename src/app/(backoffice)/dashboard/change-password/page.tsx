@@ -56,20 +56,11 @@ export default async function ChangePasswordPage() {
   return (
     <div className="min-h-screen bg-[#eef3fb] flex items-center justify-center px-4 py-8">
       <Panel
-        title="Changement de Mot de Passe Requis"
-        description="Vous devez changer votre mot de passe avant de pouvoir accéder au tableau de bord."
+        title="Changer le mot de passe"
+        description="Modifiez votre mot de passe de connexion."
         className="w-full max-w-md"
       >
         <form action={changePasswordAction} className="space-y-6">
-          <div>
-            <p className="text-sm text-[color:var(--foreground-muted)] mb-4">
-              Bienvenue, <span className="font-semibold">{session.name}</span>!
-            </p>
-            <p className="text-sm text-[color:var(--foreground-muted)]">
-              Pour des raisons de sécurité, veuillez changer votre mot de passe initial.
-            </p>
-          </div>
-
           <Field
             label="Mot de passe actuel"
             name="currentPassword"

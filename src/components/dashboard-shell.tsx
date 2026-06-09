@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, LogOut, Search, Menu } from "lucide-react";
+import { Bell, KeyRound, LogOut, Search, Menu } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { navigationItems } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
@@ -142,6 +142,9 @@ export function DashboardShell({ children, role, userName, logoutAction, userPer
                   className="w-full border-none bg-transparent text-sm outline-none placeholder:text-[#94a3b8]"
                 />
               </div>
+              <Link href="/dashboard/change-password" title="Changer le mot de passe" className="flex h-12 w-12 shrink-0 items-center justify-center bg-white text-[#475569] shadow-[0_12px_24px_rgba(148,163,184,0.12)] rounded-md hover:text-[color:var(--brand-green)] transition">
+                <KeyRound className="h-5 w-5" />
+              </Link>
               <button className="flex h-12 w-12 shrink-0 items-center justify-center bg-white text-[#475569] shadow-[0_12px_24px_rgba(148,163,184,0.12)] rounded-md">
                 <Bell className="h-5 w-5" />
               </button>

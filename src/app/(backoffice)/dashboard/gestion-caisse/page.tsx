@@ -1,6 +1,6 @@
 import { createCashEntryAction } from "@/app/actions";
 import { DataTable, Field, PageHeader, Panel, SelectField, StatCard, SubmitButton, TextArea } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { decimalToNumber, formatCurrency, formatDate } from "@/lib/utils";
 import { CashType, Prisma } from "@prisma/client";
@@ -29,7 +29,7 @@ type CashPageProps = {
 };
 
 export default async function CashPage({ searchParams }: CashPageProps) {
-  await requireRole(["Admin", "Manager", "Accountant"]);
+  await requirePermission("cash_entries", "read");
 
   const params = await searchParams;
   const typeFilter = readSearchParam(params.type);

@@ -36,7 +36,7 @@ export function ConfirmDeleteModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+      <div className="bg-white rounded-md shadow-xl max-w-md w-full mx-4 p-6">
         <h2 className="text-lg font-bold text-[#112240] mb-2">{title}</h2>
         <p className="text-[color:var(--foreground-muted)] mb-4">{message}</p>
 

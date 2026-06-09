@@ -3,7 +3,7 @@ import { HouseholdForm } from "./HouseholdForm";
 import { HouseholdActions } from "./ClientModals";
 import { HouseholdsToolbar } from "./HouseholdsToolbar";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { serializeData } from "@/lib/utils";
 
@@ -30,7 +30,7 @@ type HouseholdsPageProps = {
 };
 
 export default async function HouseholdsPage({ searchParams }: HouseholdsPageProps) {
-  await requireRole(["Admin", "Manager", "HR"]);
+  await requirePermission("households", "read");
 
   const params = await searchParams;
   const search = readSearchParam(params.search);

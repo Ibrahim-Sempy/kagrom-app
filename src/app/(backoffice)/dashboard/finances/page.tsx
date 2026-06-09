@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { createInvoiceAction, recordPaymentAction } from "@/app/actions";
 import { DataTable, Field, PageHeader, Panel, SelectField, SubmitButton, TextArea } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { decimalToNumber, formatCurrency, formatDate } from "@/lib/utils";
 import { Role, Prisma } from "@prisma/client";
@@ -30,7 +30,7 @@ type FinancesPageProps = {
 };
 
 export default async function FinancesPage({ searchParams }: FinancesPageProps) {
-  await requireRole(["Admin", "Manager", "Accountant"]);
+  await requirePermission("invoices", "read");
 
   const params = await searchParams;
   const statusFilter = readSearchParam(params.status);

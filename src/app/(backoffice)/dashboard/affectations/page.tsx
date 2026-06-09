@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
-import { requireRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatCurrency, formatDate, serializeData } from "@/lib/utils";
 import { AssignmentForm } from "./AssignmentForm";
@@ -43,7 +43,7 @@ type AssignmentsPageProps = {
 };
 
 export default async function AssignmentsPage({ searchParams }: AssignmentsPageProps) {
-  await requireRole(["Admin", "Manager", "HR"]);
+  await requirePermission("assignments", "read");
 
   const params = await searchParams;
   const employeeId = readSearchParam(params.employeeId);
