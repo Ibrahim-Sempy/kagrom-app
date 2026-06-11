@@ -71,10 +71,10 @@ export default async function InvoicePrintPage({
       <div className="mx-auto mt-10 print:mt-0 w-full max-w-[794px] bg-white shadow-[0_8px_40px_rgba(0,0,0,0.18)] print:shadow-none">
 
         {/* ── BANDEAU EN-TÊTE ─────────────────────────────────────── */}
-        <div className="bg-[#223026] px-8 py-5 flex items-center justify-between">
+        <div className="bg-[#0b3f27] px-8 py-5 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="bg-white p-1.5">
-              <Image src="/kagrom-mark.svg" alt="KAGROM" width={38} height={38} />
+              <Image src="/logo.png" alt="KAGROM" width={38} height={38} />
             </div>
             <div>
               <p className="text-white font-bold text-[13px] uppercase tracking-[0.22em]">KAGROM SARLU</p>
@@ -157,7 +157,7 @@ export default async function InvoicePrintPage({
                 <span className="text-[#697564]">Montant réglé</span>
                 <span className="font-semibold text-[#4f7f3d]">{formatCurrency(paid)}</span>
               </div>
-              <div className="flex justify-between px-5 py-3.5 bg-[#223026] text-white">
+              <div className="flex justify-between px-5 py-3.5 bg-[#0b3f27] text-white">
                 <span className="font-bold text-[10px] uppercase tracking-[0.2em]">Reste à payer</span>
                 <span className="font-bold text-[16px]">{formatCurrency(due)}</span>
               </div>
@@ -180,7 +180,7 @@ export default async function InvoicePrintPage({
         </div>
 
         {/* ── PIED DE PAGE ────────────────────────────────────────── */}
-        <div className="bg-[#f5f0e4] border-t-2 border-[#c8872a] px-8 py-3 text-center">
+        <div className="bg-[#f5f0e4] border-t-2 border-[#c8872a] px-8 py-3 text-center bottom-0">
           <p className="text-[10px] text-[#697564]">
             KAGROM SARLU — RCCM GN.TCC.2025.18254 — T6, Conakry, Guinée — Tél : +224 612 50 36 48
           </p>

@@ -130,7 +130,7 @@ export default async function CertificatePrintPage({
             
             {/* Absolute positioning for corners elements */}
             <div className="absolute left-0 top-0 ml-12 flex items-center gap-3">
-              <Image src="/kagrom-mark.svg" alt="KAGROM" width={50} height={50} />
+              <Image src="/logo.png" alt="KAGROM" width={50} height={50} />
               <span className="text-[#c49b38] font-bold text-lg font-serif">KAGROM SARLU</span>
             </div>
             
@@ -231,9 +231,11 @@ export default async function CertificatePrintPage({
                 <img src={qrCode} alt="QR Code" width={80} height={80} />
               </div>
 
-              <div className="text-right text-[#202b5d] font-bold text-[16px] pt-2">
+              <div className="text-right text-[#202b5d] font-bold text-[16px]">
                 <p>LE DIRECTEUR GENERAL</p>
-                <div className="h-16"></div> {/* signature space */}
+                <div className="relative w-[140px] h-[90px] mx-auto">
+                  <Image src="/cachet.png" alt="Cachet" fill className="object-contain" />
+                </div>
                 <p>ADRIEN KINOMY</p>
               </div>
             </div>

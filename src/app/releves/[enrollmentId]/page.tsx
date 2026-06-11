@@ -1,3 +1,4 @@
+import React from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
@@ -17,7 +18,18 @@ export default async function RelevePrintPage({
     include: {
       learner: true,
       Session: true,
-      enrollmentModules: { include: { trainingModule: true } },
+      durationOption: true,
+      trainingLocation: true,
+      enrollmentModules: {
+        include: {
+          trainingModule: {
+            include: {
+              operatorType: true,
+              notes: true,
+            },
+          },
+        },
+      },
     },
   });
 
@@ -31,17 +43,30 @@ export default async function RelevePrintPage({
   
   const learner = enrollment.learner;
   const session = enrollment.Session;
+  const location = enrollment.trainingLocation?.name || "Conakry/Boké";
+  const duration = enrollment.durationOption?.label || "";
 
-  const module = enrollment.enrollmentModules[0];
-  const scoreTheory = 14;
-  const scorePractical = 14;
-  const averageScore = 14;
+  const learnerId = enrollment.learnerId;
+  const modulesWithNotes = enrollment.enrollmentModules.map((em) => {
+    const note = em.trainingModule.notes.find((n) => n.learnerId === learnerId);
+    const theory = note?.scoreTheory ? Number(note.scoreTheory) : null;
+    const practical = note?.scorePractical ? Number(note.scorePractical) : null;
+    const avg = theory !== null && practical !== null ? (theory + practical) / 2 : null;
+    return { module: em.trainingModule, note, theory, practical, avg };
+  });
 
-  let mention = "BIEN";
-  if (averageScore >= 16) mention = "TRÈS BIEN";
-  else if (averageScore >= 14) mention = "BIEN";
-  else if (averageScore >= 12) mention = "ASSEZ BIEN";
-  else if (averageScore >= 10) mention = "PASSABLE";
+  const modulesWithAvg = modulesWithNotes.filter((m) => m.avg !== null);
+  const generalAverage = modulesWithAvg.length > 0
+    ? modulesWithAvg.reduce((sum, m) => sum + m.avg!, 0) / modulesWithAvg.length
+    : 0;
+
+  const operatorTypeName = modulesWithNotes[0]?.module.operatorType?.name || "Conduite d'engins lourds";
+
+  let mention = "AJOURNÉ";
+  if (generalAverage >= 16) mention = "TRÈS BIEN";
+  else if (generalAverage >= 14) mention = "BIEN";
+  else if (generalAverage >= 12) mention = "ASSEZ BIEN";
+  else if (generalAverage >= 10) mention = "PASSABLE";
 
   const dob = learner.birthDate ? formatDate(learner.birthDate) : "............";
   const pob = learner.birthPlace ? learner.birthPlace : "............";
@@ -65,7 +90,7 @@ export default async function RelevePrintPage({
           {/* Header */}
           <div className="flex justify-between items-start border-b-2 border-[#c49b38] pb-6">
             <div className="flex flex-col items-center">
-              <Image src="/kagrom-mark.svg" alt="KAGROM" width={80} height={80} />
+              <Image src="/logo.png" alt="KAGROM" width={80} height={80} />
               <span className="text-[#c49b38] font-bold text-xl mt-2 font-serif">KAGROM SARLU</span>
             </div>
             
@@ -102,35 +127,46 @@ export default async function RelevePrintPage({
           {/* Training Info */}
           <div className="mt-8">
             <h3 className="text-lg font-bold text-[#c49b38] mb-2 uppercase">Programme de Formation</h3>
-            <p className="text-[16px]"><span className="font-semibold">Domaine :</span> Conduite d'engins lourds</p>
+            <p className="text-[16px]"><span className="font-semibold">Domaine :</span> {operatorTypeName}</p>
             <p className="text-[16px]"><span className="font-semibold">Spécialité :</span> {session?.label || "Formation"}</p>
+            {location && <p className="text-[16px]"><span className="font-semibold">Lieu :</span> {location}</p>}
+            {duration && <p className="text-[16px]"><span className="font-semibold">Durée :</span> {duration}</p>}
           </div>
 
           {/* Grades Table */}
-          <div className="mt-10">
+          <div className="mt-5">
             <table className="w-full border-collapse border border-gray-300 text-left">
               <thead>
-                <tr className="bg-[#202b5d] text-white">
-                  <th className="border border-gray-300 px-4 py-3 font-semibold">Matières / Évaluations</th>
-                  <th className="border border-gray-300 px-4 py-3 font-semibold w-32 text-center">Note sur 20</th>
-                  <th className="border border-gray-300 px-4 py-3 font-semibold w-40 text-center">Observation</th>
+                <tr className="bg-[#0b3f27] text-white">
+                  <th className="border border-gray-300 px-4 py-1 font-semibold">Modules / Évaluations</th>
+                  <th className="border border-gray-300 px-4 py-1 font-semibold w-32 text-center">Note / 20</th>
+                  <th className="border border-gray-300 px-4 py-1 font-semibold w-40 text-center">Observation</th>
                 </tr>
               </thead>
               <tbody className="text-[15px]">
-                <tr>
-                  <td className="border border-gray-300 px-4 py-4 font-medium">Évaluation Théorique (Règles de sécurité, Mécanique de base, etc.)</td>
-                  <td className="border border-gray-300 px-4 py-4 text-center font-bold">{scoreTheory > 0 ? scoreTheory.toFixed(2) : "-"}</td>
-                  <td className="border border-gray-300 px-4 py-4 text-center text-sm">{scoreTheory >= 10 ? "Validé" : "À repasser"}</td>
-                </tr>
-                <tr>
-                  <td className="border border-gray-300 px-4 py-4 font-medium">Évaluation Pratique (Maniement, Opérations sur terrain, Précision)</td>
-                  <td className="border border-gray-300 px-4 py-4 text-center font-bold">{scorePractical > 0 ? scorePractical.toFixed(2) : "-"}</td>
-                  <td className="border border-gray-300 px-4 py-4 text-center text-sm">{scorePractical >= 10 ? "Validé" : "À repasser"}</td>
-                </tr>
+                {modulesWithNotes.map(({ module, theory, practical }) => (
+                  <React.Fragment key={module.id}>
+                    <tr>
+                      <td className="border border-gray-300 px-4 py-3 font-medium">{module.name} — Théorie</td>
+                      <td className="border border-gray-300 px-4 py-3 text-center font-bold">{theory !== null ? theory.toFixed(2) : "-"}</td>
+                      <td className="border border-gray-300 px-4 py-3 text-center text-sm">{theory !== null ? (theory >= 10 ? "Validé" : "À repasser") : "-"}</td>
+                    </tr>
+                    <tr className="bg-gray-50">
+                      <td className="border border-gray-300 px-4 py-3 font-medium">{module.name} — Pratique</td>
+                      <td className="border border-gray-300 px-4 py-3 text-center font-bold">{practical !== null ? practical.toFixed(2) : "-"}</td>
+                      <td className="border border-gray-300 px-4 py-3 text-center text-sm">{practical !== null ? (practical >= 10 ? "Validé" : "À repasser") : "-"}</td>
+                    </tr>
+                  </React.Fragment>
+                ))}
+                {modulesWithNotes.length === 0 && (
+                  <tr>
+                    <td colSpan={3} className="border border-gray-300 px-4 py-4 text-center text-gray-400">Aucune note enregistrée</td>
+                  </tr>
+                )}
                 <tr className="bg-gray-100">
                   <td className="border border-gray-300 px-4 py-4 font-bold text-right uppercase">Moyenne Générale</td>
-                  <td className="border border-gray-300 px-4 py-4 text-center font-bold text-lg text-[#a41034]">{averageScore > 0 ? averageScore.toFixed(2) : "-"}</td>
-                  <td className="border border-gray-300 px-4 py-4 text-center font-bold uppercase">{averageScore >= 10 ? "Admis" : "Ajourné"}</td>
+                  <td className="border border-gray-300 px-4 py-4 text-center font-bold text-lg text-[#a41034]">{generalAverage > 0 ? generalAverage.toFixed(2) : "-"}</td>
+                  <td className="border border-gray-300 px-4 py-4 text-center font-bold uppercase">{generalAverage >= 10 ? "Admis" : "Ajourné"}</td>
                 </tr>
               </tbody>
             </table>
@@ -143,10 +179,10 @@ export default async function RelevePrintPage({
 
           {/* Footer & Signatures */}
           <div className="mt-auto flex justify-between items-end pt-10">
-            <div className="text-center">
+            {/* <div className="text-center">
               <p className="text-sm font-semibold mb-20">Le Formateur Principal</p>
               <p className="font-bold text-[#202b5d]">{session.trainerName || "L'Équipe Pédagogique"}</p>
-            </div>
+            </div> */}
             
             <div className="flex flex-col items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -155,12 +191,15 @@ export default async function RelevePrintPage({
             </div>
 
             <div className="text-center">
-              <p className="text-sm font-semibold mb-20">Le Directeur Général</p>
+              <p className="text-sm font-semibold">Le Directeur Général</p>
+              <div className="relative w-[130px] h-[85px] mx-auto">
+                <Image src="/cachet.png" alt="Cachet" fill className="object-contain" />
+              </div>
               <p className="font-bold text-[#202b5d]">ADRIEN KINOMY</p>
             </div>
           </div>
           
-          <div className="mt-8 text-center text-[10px] text-gray-500 border-t pt-4">
+          <div className="mt-2 text-center text-[10px] text-gray-500 border-t pt-2">
             Centre de Formation KAGROM-SARLU • RCCM:GN.TCC.2025.18254 • T6, Conakry, Guinée • Tel: +224 612 50 36 48
           </div>
 
