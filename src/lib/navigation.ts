@@ -1,5 +1,4 @@
 import {
-  BadgeCheck,
   BarChart3,
   BriefcaseBusiness,
   FileText,
@@ -23,7 +22,7 @@ export const navigationItems: {
   icon: any;
   section: string | null;
   roles: string[];
-  requiredPermissions?: string[]; // e.g., ["learners:read", "enrollments:read"]
+  requiredPermissions?: string[];
 }[] = [
   {
     href: "/dashboard",
@@ -32,6 +31,8 @@ export const navigationItems: {
     section: null,
     roles: ["Admin", "Manager", "Accountant", "Trainer", "HR"],
   },
+
+  // ─── Formation ───────────────────────────────────────────────────────────────
   {
     href: "/dashboard/inscriptions",
     label: "Inscriptions",
@@ -49,28 +50,20 @@ export const navigationItems: {
     requiredPermissions: ["learners:read"],
   },
   {
-    href: "/dashboard/paiements",
-    label: "Paiements",
-    icon: ReceiptText,
+    href: "/dashboard/formations",
+    label: "Sessions",
+    icon: GraduationCap,
     section: "Formation",
-    roles: ["Admin", "Manager", "Accountant"],
-    requiredPermissions: ["payments:read"],
+    roles: ["Admin", "Manager", "Trainer"],
+    requiredPermissions: ["training_sessions:read"],
   },
   {
     href: "/dashboard/notes-evaluations",
-    label: "Notes & Évaluations",
+    label: "Évaluations",
     icon: Star,
     section: "Formation",
     roles: ["Admin", "Manager", "Trainer"],
     requiredPermissions: ["notes:read"],
-  },
-  {
-    href: "/dashboard/gestion-caisse",
-    label: "Gestion Caisse",
-    icon: HandCoins,
-    section: "Formation",
-    roles: ["Admin", "Manager", "Accountant"],
-    requiredPermissions: ["cash_entries:read"],
   },
   {
     href: "/dashboard/documents",
@@ -80,17 +73,37 @@ export const navigationItems: {
     roles: ["Admin", "Manager", "Accountant", "Trainer"],
     requiredPermissions: ["certificates:read"],
   },
+
+  // ─── Finance ─────────────────────────────────────────────────────────────────
   {
     href: "/dashboard/factures",
     label: "Factures",
     icon: Receipt,
-    section: "Formation",
+    section: "Finance",
     roles: ["Admin", "Manager", "Accountant"],
     requiredPermissions: ["invoices:read"],
   },
   {
+    href: "/dashboard/paiements",
+    label: "Paiements",
+    icon: ReceiptText,
+    section: "Finance",
+    roles: ["Admin", "Manager", "Accountant"],
+    requiredPermissions: ["payments:read"],
+  },
+  {
+    href: "/dashboard/gestion-caisse",
+    label: "Caisse",
+    icon: HandCoins,
+    section: "Finance",
+    roles: ["Admin", "Manager", "Accountant"],
+    requiredPermissions: ["cash_entries:read"],
+  },
+
+  // ─── Services Ménagers ───────────────────────────────────────────────────────
+  {
     href: "/dashboard/services",
-    label: "Services",
+    label: "Types de Services",
     icon: BriefcaseBusiness,
     section: "Services Ménagers",
     roles: ["Admin", "Manager", "HR"],
@@ -114,36 +127,22 @@ export const navigationItems: {
   },
   {
     href: "/dashboard/affectations",
-    label: "Employés & Foyers",
+    label: "Affectations",
     icon: Waypoints,
     section: "Services Ménagers",
     roles: ["Admin", "Manager", "HR"],
     requiredPermissions: ["assignments:read"],
   },
   {
-    href: "/dashboard/formations-employes",
-    label: "Formations Employés",
+    href: "/dashboard/formations?tab=employes",
+    label: "Formation Continue",
     icon: GraduationCap,
     section: "Services Ménagers",
     roles: ["Admin", "Manager", "HR", "Trainer"],
     requiredPermissions: ["employees:read"],
   },
-  {
-    href: "/dashboard/certificats",
-    label: "Certificats",
-    icon: BadgeCheck,
-    section: "Documents",
-    roles: ["Admin", "Manager", "Trainer"],
-    requiredPermissions: ["certificates:read"],
-  },
-  {
-    href: "/dashboard/formations",
-    label: "Formations",
-    icon: GraduationCap,
-    section: "Documents",
-    roles: ["Admin", "Manager", "Trainer"],
-    requiredPermissions: ["training_sessions:read"],
-  },
+
+  // ─── Configuration ───────────────────────────────────────────────────────────
   {
     href: "/dashboard/parametres",
     label: "Paramètres",
