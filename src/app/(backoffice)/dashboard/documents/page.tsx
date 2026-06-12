@@ -84,7 +84,14 @@ export default async function DocumentsPage(props: {
 
                 <div className="mt-5 space-y-3">
                   <Link
-                    href={`/releves-employes/${selected.id}`}
+                    href={`/badges/employe/${selected.id}`}
+                    target="_blank"
+                    className="flex justify-center rounded-md bg-[#4f46e5] px-4 py-3 text-sm font-semibold text-white hover:opacity-90"
+                  >
+                    Générer Badge
+                  </Link>
+                  <Link
+                    href={`/releves/employe/${selected.id}`}
                     target="_blank"
                     className="flex justify-center rounded-md bg-[#4f46e5] px-4 py-3 text-sm font-semibold text-white hover:opacity-90"
                   >
@@ -92,7 +99,7 @@ export default async function DocumentsPage(props: {
                   </Link>
                   {canHaveCert ? (
                     <Link
-                      href={`/certificats-employes/${selected.id}`}
+                      href={`/certificats/employe/${selected.id}`}
                       target="_blank"
                       className="flex justify-center rounded-md bg-[#c49b38] px-4 py-3 text-sm font-semibold text-white hover:opacity-90"
                     >
@@ -168,25 +175,25 @@ export default async function DocumentsPage(props: {
               </div>
 
               <div className="mt-5 space-y-3">
-                <Link href={`/certificats/${selectedEnrollment.certificate?.id ?? ""}`} className="flex justify-center rounded-md bg-[#4f46e5] px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
+                <Link href={`/certificats/apprenant/${selectedEnrollment.certificate?.id ?? ""}`} className="flex justify-center rounded-md bg-[#4f46e5] px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
                   Générer Certificat
                 </Link>
-                <Link href={`/badges/${selectedEnrollment.id}`} className="flex justify-center rounded-md bg-[#4f46e5] px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
+                <Link href={`/badges/apprenant/${selectedEnrollment.id}`} className="flex justify-center rounded-md bg-[#4f46e5] px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
                   Générer Badge
                 </Link>
-                <Link href={`/releves/${selectedEnrollment.id}`} className="flex justify-center rounded-md bg-[#4f46e5] px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
+                <Link href={`/releves/apprenant/${selectedEnrollment.id}`} className="flex justify-center rounded-md bg-[#4f46e5] px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
                   Générer Relevé de Notes
                 </Link>
 
                 {selectedEnrollment.invoices?.length > 0 ? (
-                  <Link href={`/factures/${selectedEnrollment.invoices[0].id}`} className="flex justify-center rounded-md bg-[#c49b38] px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
+                  <Link href={`/factures/apprenant/${selectedEnrollment.invoices[0].id}`} className="flex justify-center rounded-md bg-[#c49b38] px-4 py-3 text-sm font-semibold text-white hover:opacity-90">
                     Voir Facture
                   </Link>
                 ) : (
                   <form action={async () => {
                     "use server";
                     const invoiceId = await createEnrollmentInvoiceAction(selectedEnrollment.id);
-                    redirect(`/factures/${invoiceId}`);
+                    redirect(`/factures/apprenant/${invoiceId}`);
                   }}>
                     <button type="submit" className="w-full flex justify-center rounded-md bg-[#c49b38] px-4 py-3 text-sm font-semibold text-white hover:bg-[#a6802b]">
                       Générer Facture

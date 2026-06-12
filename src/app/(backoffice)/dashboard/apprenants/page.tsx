@@ -143,7 +143,7 @@ export default async function LearnersPage({ searchParams }: LearnersPageProps) 
                   latestEnrollment ? (
                     <Link
                       key="badge"
-                      href={`/badges/${latestEnrollment.id}`}
+                      href={`/badges/apprenant/${latestEnrollment.id}`}
                       className="inline-flex rounded-full bg-[color:var(--brand-green)] px-4 py-2 text-xs font-semibold text-white"
                     >
                       Imprimer

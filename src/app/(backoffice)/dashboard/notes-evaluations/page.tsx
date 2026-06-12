@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Prisma } from "@prisma/client";
 import { DataTable, PageHeader, Panel } from "@/components/ui";
 import { requirePermission } from "@/lib/auth";
@@ -5,7 +6,6 @@ import { prisma } from "@/lib/prisma";
 import { decimalToNumber, formatDate } from "@/lib/utils";
 import { EmployeeNotesForm } from "./EmployeeNotesForm";
 import { LearnerNotesForm } from "./LearnerNotesForm";
-import { NotesTabs } from "./NotesTabs";
 import { NotesToolbar } from "./NotesToolbar";
 import { calculateAverage, formatScore, getMentionFromAverage } from "./note-utils";
 
@@ -107,14 +107,32 @@ export default async function NotesPage({ searchParams }: NotesPageProps) {
       },
     });
 
+    const tabNav = (
+      <div className="flex gap-1 border-b border-[color:var(--stroke)] mb-6">
+        {([{ key: "learners", label: "Apprenants" }, { key: "employees", label: "Employés" }] as const).map((t) => (
+          <Link
+            key={t.key}
+            href={`/dashboard/notes-evaluations?tab=${t.key}`}
+            className={`px-5 py-2.5 text-sm font-semibold transition rounded-t-md border-b-2 ${
+              activeTab === t.key
+                ? "border-[color:var(--brand-gold)] text-[color:var(--foreground)]"
+                : "border-transparent text-[color:var(--foreground-muted)] hover:text-[color:var(--foreground)]"
+            }`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </div>
+    );
+
     return (
       <div className="space-y-6">
         <PageHeader
           eyebrow="Formation et suivi"
-          title="Notes & Evaluations"
-          description="Gerez separement les resultats des apprenants et les evaluations des employes avec formulaires repliables, filtres et pagination."
-          action={<NotesTabs activeTab={activeTab} />}
+          title="Notes & Évaluations"
+          description="Gérez les résultats des apprenants et les évaluations des employés."
         />
+        {tabNav}
 
         <EmployeeNotesForm
           personalTrainings={personalTrainings.map((training) => ({
@@ -265,14 +283,32 @@ export default async function NotesPage({ searchParams }: NotesPageProps) {
     ]),
   );
 
+  const tabNav = (
+    <div className="flex gap-1 border-b border-[color:var(--stroke)] mb-6">
+      {([{ key: "learners", label: "Apprenants" }, { key: "employees", label: "Employés" }] as const).map((t) => (
+        <Link
+          key={t.key}
+          href={`/dashboard/notes-evaluations?tab=${t.key}`}
+          className={`px-5 py-2.5 text-sm font-semibold transition rounded-t-md border-b-2 ${
+            activeTab === t.key
+              ? "border-[color:var(--brand-gold)] text-[color:var(--foreground)]"
+              : "border-transparent text-[color:var(--foreground-muted)] hover:text-[color:var(--foreground)]"
+          }`}
+        >
+          {t.label}
+        </Link>
+      ))}
+    </div>
+  );
+
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Formation et suivi"
-        title="Notes & Evaluations"
-        description="Gerez separement les resultats des apprenants et les evaluations des employes avec formulaires repliables, filtres et pagination."
-        action={<NotesTabs activeTab={activeTab} />}
+        title="Notes & Évaluations"
+        description="Gérez les résultats des apprenants et les évaluations des employés."
       />
+      {tabNav}
 
       <LearnerNotesForm
         enrollments={enrollments.map((enrollment) => ({

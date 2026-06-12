@@ -9,7 +9,7 @@ import { requirePermission } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate, serializeData } from "@/lib/utils";
 import { EnrollmentStatus, Prisma } from "@prisma/client";
-import { FileText, BadgeCheck } from "lucide-react";
+import { BadgeCheck, FileText, UserSquare2 } from "lucide-react";
 
 export const revalidate = 0;
 
@@ -119,7 +119,7 @@ export default async function FormationsPage({ searchParams }: PageProps) {
               <table className="w-full">
                 <thead className="border-b border-[color:var(--stroke)]">
                   <tr>
-                    {["Employé", "Service", "Durée", "Moyenne", "Relevé", "Certificat", "Date"].map((h) => (
+                    {["Employé", "Service", "Durée", "Moyenne", "Badge", "Relevé", "Certificat", "Date"].map((h) => (
                       <th key={h} className="px-4 py-3 text-left text-sm font-semibold text-[color:var(--foreground)]">{h}</th>
                     ))}
                   </tr>
@@ -137,13 +137,18 @@ export default async function FormationsPage({ searchParams }: PageProps) {
                         <td className="px-4 py-3 text-sm">{f.duree.label}</td>
                         <td className="px-4 py-3 text-sm font-semibold">{average !== null ? average.toFixed(2) : "-"}</td>
                         <td className="px-4 py-3 text-sm">
-                          <Link href={`/releves-employes/${f.id}`} target="_blank" className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[color:var(--stroke)] hover:bg-[color:var(--surface-2)]" title="Voir relevé">
+                          <Link href={`/badges/employe/${f.id}`} target="_blank" className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[color:var(--stroke)] hover:bg-[color:var(--surface-2)]" title="Voir badge">
+                            <UserSquare2 className="h-4 w-4" />
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3 text-sm">
+                          <Link href={`/releves/employe/${f.id}`} target="_blank" className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[color:var(--stroke)] hover:bg-[color:var(--surface-2)]" title="Voir relevé">
                             <FileText className="h-4 w-4" />
                           </Link>
                         </td>
                         <td className="px-4 py-3 text-sm">
                           {canHaveCert ? (
-                            <Link href={`/certificats-employes/${f.id}`} target="_blank" className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[color:var(--stroke)] hover:bg-[color:var(--surface-2)]" title="Voir certificat">
+                            <Link href={`/certificats/employe/${f.id}`} target="_blank" className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[color:var(--stroke)] hover:bg-[color:var(--surface-2)]" title="Voir certificat">
                               <BadgeCheck className="h-4 w-4 text-[color:var(--brand-gold)]" />
                             </Link>
                           ) : (
@@ -315,10 +320,10 @@ export default async function FormationsPage({ searchParams }: PageProps) {
                 <span key="status" className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusBadge[enrollment.status]}`}>{statusLabel[enrollment.status]}</span>,
                 <div key="payment"><p className="text-xs">{enrollment.paymentStatus}</p></div>,
                 <div key="docs" className="flex flex-wrap gap-1">
-                  <Link href={`/badges/${enrollment.id}`} className="rounded-full border border-[color:var(--stroke)] px-2 py-1 text-xs font-semibold hover:bg-[color:var(--surface-2)]">Badge</Link>
-                  <Link href={`/releves/${enrollment.id}`} className="rounded-full border border-[color:var(--stroke)] px-2 py-1 text-xs font-semibold hover:bg-[color:var(--surface-2)]">Relevé</Link>
+                  <Link href={`/badges/apprenant/${enrollment.id}`} className="rounded-full border border-[color:var(--stroke)] px-2 py-1 text-xs font-semibold hover:bg-[color:var(--surface-2)]">Badge</Link>
+                  <Link href={`/releves/apprenant/${enrollment.id}`} className="rounded-full border border-[color:var(--stroke)] px-2 py-1 text-xs font-semibold hover:bg-[color:var(--surface-2)]">Relevé</Link>
                   {enrollment.certificate && (
-                    <Link href={`/certificats/${enrollment.certificate.id}`} className="rounded-full bg-[color:var(--brand-gold)] px-2 py-1 text-xs font-semibold text-white">Certificat</Link>
+                    <Link href={`/certificats/apprenant/${enrollment.certificate.id}`} className="rounded-full bg-[color:var(--brand-gold)] px-2 py-1 text-xs font-semibold text-white">Certificat</Link>
                   )}
                 </div>,
                 <EnrollmentActions key="actions" enrollment={serializeData(enrollment)} sessions={serializeData(allSessions)} modules={serializeData(modules)} locations={serializeData(locations)} durations={serializeData(durations)} paymentModes={serializeData(paymentModes)} />,

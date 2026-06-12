@@ -206,7 +206,7 @@ export default async function FinancesPage({ searchParams }: FinancesPageProps) 
                   </span>,
                   <Link
                     key="print"
-                    href={`/factures/${invoice.id}`}
+                    href={invoice.type === "learner" ? `/factures/apprenant/${invoice.id}` : `/factures/client/${invoice.id}`}
                     className="rounded-md border border-[color:var(--stroke)] px-3 py-2 text-xs font-semibold"
                   >
                     Imprimer

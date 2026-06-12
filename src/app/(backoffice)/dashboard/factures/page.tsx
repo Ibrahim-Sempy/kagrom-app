@@ -136,7 +136,7 @@ export default async function FacturesPage({ searchParams }: { searchParams: Sea
                         </td>
                         <td className="px-4 py-3 text-sm flex gap-2">
                           <Link
-                            href={invoice.type === "learner" ? `/factures/${invoice.id}` : `/factures-client/${invoice.id}`}
+                            href={invoice.type === "learner" ? `/factures/apprenant/${invoice.id}` : `/factures/client/${invoice.id}`}
                             target="_blank"
                             className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-[color:var(--stroke)] text-[color:var(--foreground)] transition hover:bg-[color:var(--surface-2)]"
                             title="Imprimer"

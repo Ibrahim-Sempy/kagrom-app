@@ -148,7 +148,7 @@ export default async function CertificatesPage({ searchParams }: CertificatsPage
                   formatDate(cert.issuedAt),
                   <div key="actions" className="flex flex-wrap gap-2">
                     <Link
-                      href={`/certificats/${cert.id}`}
+                      href={`/certificats/apprenant/${cert.id}`}
                       className="rounded-md bg-[color:var(--brand-green)] px-3 py-2 text-xs font-semibold text-white"
                     >
                       Imprimer

@@ -447,6 +447,11 @@ export async function recordEmployeeResultAction(formData: FormData) {
     throw new Error("La formation employee est requise.");
   }
 
+  const training = await prisma.personalTraining.findUnique({
+    where: { id: personalTrainingId },
+    include: { certificate: true },
+  });
+
   await prisma.noteEmployee.upsert({
     where: { personalTrainingId },
     update: {
@@ -461,6 +466,18 @@ export async function recordEmployeeResultAction(formData: FormData) {
       observation: getString(formData, "observation") || null,
     },
   });
+
+  const average = theory !== null && practical !== null ? (theory + practical) / 2 : 0;
+  if (training && average >= 10 && !training.certificate) {
+    await prisma.certificateEmployee.create({
+      data: {
+        personalTrainingId,
+        employeeId: training.employeeId,
+        certificateNo: nextCode("CERT-EMP-KAG"),
+        verificationCode: nextCode("VERIFY-EMP-KAG"),
+      },
+    });
+  }
 
   revalidatePath("/dashboard/notes-evaluations");
   revalidatePath("/dashboard");

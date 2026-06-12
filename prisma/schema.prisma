@@ -338,9 +338,9 @@ model Employee {
   availability       Availability[]
   posteDemanded      Service[]     @relation("PosteDemanded")
   competencies       Service[]     @relation("Competencies")
-  assignments        Assignment[]  // FIX: champ inverse pour Assignment.employee
-  personalTrainings   PersonalTraining[]
-  // notes              Note[]        // FIX: champ inverse pour Note.employee
+  assignments          Assignment[]          // FIX: champ inverse pour Assignment.employee
+  personalTrainings    PersonalTraining[]
+  certificatesEmployee CertificateEmployee[]
 }
 
 model Assignment {
@@ -432,30 +432,40 @@ model Document {
   invoice      Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
 }
 
-// ajouter formation personnelle et une tables note pour les employés
 model PersonalTraining {
-  id          String    @id @default(cuid())
-  employeeId  String
-  serviceId   String
-  dureeId    String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  service     Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
-  duree       DurationOption @relation(fields: [dureeId], references: [id], onDelete: Restrict)
-  personalNote NoteEmployee? // FIX: relation vers les notes spécifiques aux employés
+  id           String               @id @default(cuid())
+  employeeId   String
+  serviceId    String
+  dureeId      String
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  employee     Employee             @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  service      Service              @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  duree        DurationOption       @relation(fields: [dureeId], references: [id], onDelete: Restrict)
+  personalNote NoteEmployee?
+  certificate  CertificateEmployee?
 }
 
-
 model NoteEmployee {
-  id             String          @id @default(cuid())
-  personalTrainingId String      @unique
-  scoreTheory    Decimal?        @db.Decimal(5, 2)
-  scorePractical Decimal?        @db.Decimal(5, 2)
-  observation    String?
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  personalTraining PersonalTraining @relation(fields: [personalTrainingId], references: [id], onDelete: Cascade)
+  id                 String           @id @default(cuid())
+  personalTrainingId String           @unique
+  scoreTheory        Decimal?         @db.Decimal(5, 2)
+  scorePractical     Decimal?         @db.Decimal(5, 2)
+  observation        String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  personalTraining   PersonalTraining @relation(fields: [personalTrainingId], references: [id], onDelete: Cascade)
+}
+
+model CertificateEmployee {
+  id                 String          @id @default(cuid())
+  personalTrainingId String          @unique
+  employeeId         String
+  certificateNo      String          @unique
+  verificationCode   String          @unique
+  issuedAt           DateTime        @default(now())
+  personalTraining   PersonalTraining @relation(fields: [personalTrainingId], references: [id], onDelete: Cascade)
+  employee           Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
 
 // ─── Roles & Permissions ────────────────────────────────────────────────────
