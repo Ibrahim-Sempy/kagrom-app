@@ -63,7 +63,7 @@ export default async function EmployeeBadgePage({
                 flexShrink: 0,
               }}
             >
-              <Image src="/kagrom-mark.svg" alt="KAGROM" width={48} height={48} />
+              <Image src="/logo.png" alt="KAGROM" width={48} height={48} />
             </div>
             <h1
               className="font-bold"

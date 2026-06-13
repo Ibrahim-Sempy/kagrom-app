@@ -188,9 +188,9 @@ export default async function CertificatePrintPage({
 
             <div className="text-[16px] font-bold text-[#202b5d]  mt-6">
               A SUIVI AVEC SUCCÈS LA FORMATION PROFESSIONNELLE EN :
-               {validatedModules.length > 0
+               {validatedModules.length > 1
                   ? validatedModules.map(({ module }) => (
-                      <span key={module.id} className="text-[#c49b38]"> {module.name.toUpperCase()}</span>
+                      <span key={module.id} className="text-[#c49b38]"> {module.name.toUpperCase()}, </span>
                     ))
                   : <span className="text-[#c49b38]">FORMATION</span>
                 }

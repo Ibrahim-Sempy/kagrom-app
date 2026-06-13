@@ -55,13 +55,13 @@ export function SessionModal({ item, isOpen, onClose, trainings }: any) {
       <form action={async (data) => {
         try { await updateTrainingSessionAction(item.id, data); toast.success("Modifié"); onClose(); } catch (e) { toast.error("Erreur"); }
       }} className="grid gap-4 md:grid-cols-2">
-        <Field label="Nom" name="name" defaultValue={item.name} required />
-        <Field label="Numero" name="sessionNumber" type="number" defaultValue={item.sessionNumber} required />
+        <Field label="libelle" name="name" defaultValue={item.label} required />
+        {/* <Field label="Numero" name="sessionNumber" type="number" defaultValue={item.sessionNumber} required /> */}
         <Field label="Date debut" name="startDate" type="date" defaultValue={item.startDate ? new Date(item.startDate).toISOString().split('T')[0] : ""} required />
         <Field label="Date fin" name="endDate" type="date" defaultValue={item.endDate ? new Date(item.endDate).toISOString().split('T')[0] : ""} required />
-        <Field label="Lieu" name="location" defaultValue={item.location} />
-        <Field label="Formateur" name="trainerName" defaultValue={item.trainerName} />
-        <SelectField label="Formation" name="trainingId" defaultValue={item.trainingId} required options={trainings.map((t:any) => ({ value: t.id, label: t.title }))} />
+        {/* <Field label="Lieu" name="location" defaultValue={item.location} /> */}
+        {/* <Field label="Formateur" name="trainerName" defaultValue={item.trainerName} /> */}
+        {/* <SelectField label="Formation" name="trainingId" defaultValue={item.trainingId} required options={trainings.map((t:any) => ({ value: t.id, label: t.title }))} /> */}
         <div className="md:col-span-2 flex justify-end"><SubmitButton label="Enregistrer" /></div>
       </form>
     </Modal>

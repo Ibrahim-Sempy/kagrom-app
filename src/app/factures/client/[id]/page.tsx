@@ -55,7 +55,7 @@ export default async function ClientInvoicePrintPage({
         <div className="bg-[#223026] px-8 py-5 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className="bg-white p-1.5">
-              <Image src="/kagrom-mark.svg" alt="KAGROM" width={38} height={38} />
+              <Image src="/logo.png" alt="KAGROM" width={38} height={38} />
             </div>
             <div>
               <p className="text-white font-bold text-[13px] uppercase tracking-[0.22em]">KAGROM SARLU</p>
